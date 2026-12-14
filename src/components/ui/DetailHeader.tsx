@@ -56,14 +56,14 @@ export function DetailHeader({
             </motion.div>
           )}
           {loading ? (
-            <Skeleton className={cn('h-52 w-52 md:h-60 md:w-60', round ? 'rounded-full' : 'rounded-[4px]')} />
+            <Skeleton className={cn('h-52 w-52 md:h-60 md:w-60 3xl:h-72 3xl:w-72', round ? 'rounded-full' : 'rounded-[4px]')} />
           ) : icon ? (
-            <div className="relative flex h-52 w-52 items-center justify-center rounded-[4px] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60" style={{ background: gradient }}>
+            <div className="relative flex h-52 w-52 items-center justify-center rounded-[4px] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60 3xl:h-72 3xl:w-72" style={{ background: gradient }}>
               {icon}
             </div>
           ) : (
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 22 }} className="relative">
-              <Artwork src={image} alt={title} priority className="h-52 w-52 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60" rounded={round ? 'rounded-full' : 'rounded-[4px]'} />
+              <Artwork src={image} alt={title} priority className="h-52 w-52 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60 3xl:h-72 3xl:w-72" rounded={round ? 'rounded-full' : 'rounded-[4px]'} />
             </motion.div>
           )}
         </div>
@@ -72,7 +72,7 @@ export function DetailHeader({
           {loading ? (
             <Skeleton className="mt-3 h-14 w-2/3" />
           ) : (
-            <h1 className="mt-1 line-clamp-2 font-display text-[44px] font-semibold text-balance md:text-[68px]" style={{ lineHeight: 1.02, letterSpacing: '-0.03em' }}>
+            <h1 className="mt-1 line-clamp-2 font-display text-[44px] font-semibold text-balance md:text-[68px] 3xl:text-[84px]" style={{ lineHeight: 1.02, letterSpacing: '-0.03em' }}>
               {title}
             </h1>
           )}

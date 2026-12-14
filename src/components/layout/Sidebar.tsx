@@ -59,7 +59,7 @@ export function TopNav({ scrolled }: { scrolled: boolean }) {
       <div
         className={cn(
           'pointer-events-auto mx-auto flex items-center gap-5 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]',
-          scrolled ? 'glass h-14 max-w-[1180px] rounded-full px-4 shadow-[var(--shadow)]' : 'h-14 max-w-[1600px] rounded-none border border-transparent px-1 md:px-2',
+          scrolled ? 'glass h-14 max-w-[min(1400px,72vw)] rounded-full px-4 shadow-[var(--shadow)]' : 'h-14 max-w-none rounded-none border border-transparent px-1 md:px-2 xl:px-6 3xl:px-12 4xl:px-[4.5rem]',
         )}
       >
         <NavLink

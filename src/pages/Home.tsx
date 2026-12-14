@@ -77,13 +77,13 @@ export function HomePage() {
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-muted">
           {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
         </motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-1 font-display text-5xl font-semibold md:text-7xl" style={{ lineHeight: 1, letterSpacing: '-0.035em' }}>
+        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-1 font-display text-5xl font-semibold md:text-7xl 3xl:text-8xl" style={{ lineHeight: 1, letterSpacing: '-0.035em' }}>
           {greeting()},{' '}
           <span className="italic text-accent">{name ?? 'friend'}.</span>
         </motion.h1>
       </header>
 
-      <div className="mt-10 grid gap-10 px-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <div className="mt-10 grid gap-10 px-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14 3xl:grid-cols-[auto_minmax(0,1fr)] 3xl:gap-28">
         {featured ? (
           <FeaturedSleeve
             track={featured}
@@ -195,7 +195,7 @@ function PlaylistIndex({ playlists, loading }: { playlists: { id: string; name: 
           All →
         </Link>
       </div>
-      <ol>
+      <ol className="3xl:grid 3xl:grid-cols-2 3xl:gap-x-12">
         <li>
           <Link to="/liked" className="group flex items-center gap-4 border-b border-line py-2.5">
             <span className="w-6 font-display text-sm italic text-subtle">00</span>
@@ -206,8 +206,8 @@ function PlaylistIndex({ playlists, loading }: { playlists: { id: string; name: 
           </Link>
         </li>
         {loading && Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-2 h-10" />)}
-        {playlists.slice(0, 6).map((p, i) => (
-          <motion.li key={p.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
+        {playlists.slice(0, 11).map((p, i) => (
+          <motion.li key={p.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }} className={i >= 6 ? 'hidden 3xl:block' : undefined}>
             <Link to={`/playlist/${p.id}`} className="group flex items-center gap-4 border-b border-line py-2.5">
               <span className="w-6 font-display text-sm italic text-subtle">{String(i + 1).padStart(2, '0')}</span>
               <Artwork src={pickImage(p.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-[3px]" />
@@ -237,7 +237,7 @@ function FeaturedSleeve({ track, onPlay }: { track: Track; onPlay: () => void })
   const isPlaying = usePlayer((s) => s.isPlaying)
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="relative flex flex-col gap-8 sm:flex-row sm:items-center">
-      <Link to={`/album/${track.album.id}`} className="group relative block w-56 shrink-0 self-center sm:mr-28 sm:w-64 sm:self-auto">
+      <Link to={`/album/${track.album.id}`} className="group relative block w-56 shrink-0 self-center sm:mr-28 sm:w-64 sm:self-auto 3xl:mr-36 3xl:w-80 4xl:w-96">
         <div
           className={`vinyl absolute inset-y-[4%] left-0 aspect-square translate-x-[42%] transition-transform duration-700 group-hover:translate-x-[54%] ${playingHere && isPlaying ? 'spin' : ''}`}
           style={{ ['--label' as string]: palette.primary }}

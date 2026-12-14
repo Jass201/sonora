@@ -85,7 +85,7 @@ export function AppShell() {
             id="main-scroll"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={transition} className="mx-auto min-h-full max-w-[1600px] pb-40 md:pb-36 2xl:px-6">
+              <motion.div key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={transition} className="min-h-full w-full pb-40 md:pb-36 xl:px-4 3xl:px-10 4xl:px-16">
                 <ErrorBoundary resetKey={location.pathname}>{outlet && cloneElement(outlet)}</ErrorBoundary>
               </motion.div>
             </AnimatePresence>

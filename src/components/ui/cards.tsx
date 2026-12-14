@@ -133,7 +133,7 @@ export function Shelf({ title, subtitle, children, loading, action, badge, round
           {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
         </div>
       )}
-      <div ref={ref} onScroll={onScroll} className="no-scrollbar grid snap-x auto-cols-[minmax(150px,1fr)] grid-flow-col gap-2 overflow-x-auto scroll-smooth pr-10 sm:auto-cols-[minmax(170px,196px)] 2xl:auto-cols-[minmax(200px,220px)]">
+      <div ref={ref} onScroll={onScroll} className="no-scrollbar grid snap-x auto-cols-[minmax(150px,1fr)] grid-flow-col gap-2 overflow-x-auto scroll-smooth pr-10 sm:auto-cols-[minmax(170px,196px)] 2xl:auto-cols-[minmax(200px,220px)] 3xl:auto-cols-[minmax(220px,240px)] 4xl:auto-cols-[minmax(240px,270px)]">
         {loading ? Array.from({ length: 7 }, (_, i) => <CardSkeleton key={i} round={round} />) : children}
       </div>
     </section>
@@ -141,5 +141,5 @@ export function Shelf({ title, subtitle, children, loading, action, badge, round
 }
 
 export function Grid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-7">{children}</div>
+  return <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-7 3xl:grid-cols-8 5xl:grid-cols-10">{children}</div>
 }
