@@ -11,6 +11,7 @@ import { activeLineIndex, fetchLyrics, saveLocalLyrics, removeLocalLyrics, type 
 import { artistNames, cn, formatTime, pickImage } from '@/lib/utils'
 import { errorMessage } from '@/lib/spotify/client'
 import { usePosition } from '@/hooks/misc'
+import { ImmersiveLyrics } from './ImmersiveLyrics'
 import { Artwork, Button, EmptyState, ErrorState, IconButton } from '../ui/primitives'
 import { Modal } from '../ui/overlays'
 
@@ -234,6 +235,11 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
           )}
         </div>
       </div>
+      {large && state.lyrics.synced && !isCompact ? (
+        <div className="min-h-0 flex-1">
+          <ImmersiveLyrics lines={lines} onSeek={(ms) => void seek(ms)} />
+        </div>
+      ) : (
       <div ref={container} onWheel={onUserScroll} onTouchMove={onUserScroll} className={cn('scroll-thin no-scrollbar flex-1 overflow-y-auto px-2', !isCompact && 'mask-fade-y py-[30%]')}>
         {visible.map(({ l, i }) => {
           const isActive = i === active
@@ -258,8 +264,9 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
           )
         })}
       </div>
+      )}
       <AnimatePresence>
-        {!following && state.lyrics.synced && (
+        {!following && state.lyrics.synced && !(large && !isCompact) && (
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
