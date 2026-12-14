@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { Disc3, Heart, ListEnd, ListPlus, ListStart, MoreHorizontal, Pause, Play, User } from 'lucide-react'
+import { Disc3, Heart, ListEnd, ListPlus, ListStart, MoreHorizontal, Pause, Play, Radio, User } from 'lucide-react'
+import { startRadio } from '@/store/recs'
 import type { Track } from '@/lib/spotify/types'
 import { artistNames, cn, formatTime, pickImage, relativeDate } from '@/lib/utils'
 import { usePlayer } from '@/store/player'
@@ -48,13 +49,14 @@ export function useTrackMenu() {
       setMenu({
         anchor,
         items: [
-          { label: 'Play next', icon: <ListStart />, onSelect: () => addToQueue([track], 'next') },
+          { label: 'Start radio', icon: <Radio />, onSelect: () => void startRadio(track) },
+          { label: 'Play next', icon: <ListStart />, onSelect: () => addToQueue([track], 'next'), divider: true },
           { label: 'Add to queue', icon: <ListEnd />, onSelect: () => addToQueue([track], 'last') },
           { label: 'Add to playlist…', icon: <ListPlus />, onSelect: () => setAddToPlaylist([track]) },
           { label: liked ? 'Remove from Liked Songs' : 'Save to Liked Songs', icon: <Heart />, onSelect: () => void toggleLike(track.uri, track.name) },
-          ...(track.album?.id ? [{ label: 'Go to album', icon: <Disc3 />, onSelect: () => navigate(`/album/${track.album.id}`) }] : []),
+          ...(track.album?.id ? [{ label: 'Go to album', icon: <Disc3 />, onSelect: () => navigate(`/album/${track.album.id}`), divider: true }] : []),
           ...(track.artists[0] ? [{ label: 'Go to artist', icon: <User />, onSelect: () => navigate(`/artist/${track.artists[0]!.id}`) }] : []),
-          ...extra,
+          ...extra.map((x, i) => (i === 0 ? { ...x, divider: true } : x)),
         ],
       })
     },
@@ -75,9 +77,11 @@ interface TrackListProps {
   extraMenu?: (track: Track, index: number) => MenuItem[]
   footer?: ReactNode
   numbered?: boolean
+  /** Optional per-track note shown in place of the album, e.g. why it was recommended. */
+  notes?: string[]
 }
 
-export function TrackList({ tracks, onPlay, showAlbum = true, showArtwork = true, addedAt, query = '', loading, extraMenu, footer, numbered = true }: TrackListProps) {
+export function TrackList({ tracks, onPlay, showAlbum = true, showArtwork = true, addedAt, query = '', loading, extraMenu, footer, numbered = true, notes }: TrackListProps) {
   const currentId = usePlayer((s) => s.current?.track.id)
   const isPlaying = usePlayer((s) => s.isPlaying)
   const ensure = useLibrary((s) => s.ensure)
@@ -110,6 +114,7 @@ export function TrackList({ tracks, onPlay, showAlbum = true, showArtwork = true
           showAdded={Boolean(addedAt)}
           query={query}
           numbered={numbered}
+          note={notes?.[i]}
           onPlay={onPlay}
           onMenu={(track, anchor) => menu.open(track, anchor, extraMenu?.(track, i))}
         />
@@ -145,6 +150,7 @@ const TrackRow = memo(function TrackRow({
   showAdded,
   query,
   numbered,
+  note,
   onPlay,
   onMenu,
 }: {
@@ -159,6 +165,7 @@ const TrackRow = memo(function TrackRow({
   showAdded: boolean
   query: string
   numbered: boolean
+  note?: string
   onPlay: (i: number) => void
   onMenu: (t: Track, anchor: { x: number; y: number }) => void
 }) {
@@ -210,7 +217,11 @@ const TrackRow = memo(function TrackRow({
           </p>
         </div>
       </div>
-      {showAlbum && (
+      {showAlbum && note ? (
+        <span className="hidden truncate font-display text-[13px] italic text-accent/90 md:block" title={note}>
+          {note}
+        </span>
+      ) : showAlbum && (
         <Link to={`/album/${track.album?.id}`} className="hidden truncate font-display italic text-muted hover:text-fg hover:underline md:block">
           <Highlight text={track.album?.name ?? ''} query={query} />
         </Link>

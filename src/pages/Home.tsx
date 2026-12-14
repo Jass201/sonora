@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useRecs } from '@/store/recs'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
 import { Heart, Play } from 'lucide-react'
@@ -104,6 +105,8 @@ export function HomePage() {
             ))}
           </Shelf>
         )}
+
+        <PickedForYou />
 
         {playlists.error ? (
           <SectionError title="Your playlists" message={playlists.error} onRetry={playlists.reload} />
@@ -255,5 +258,21 @@ function FeaturedSleeve({ track, onPlay }: { track: Track; onPlay: () => void })
         </button>
       </div>
     </motion.section>
+  )
+}
+
+function PickedForYou() {
+  const fresh = useRecs((s) => s.fresh)
+  const status = useRecs((s) => s.status)
+  const load = useRecs((s) => s.load)
+  useEffect(() => void load(), [load])
+  if (status === 'error' || (status === 'ready' && !fresh.length)) return null
+  const tracks = fresh.map((r) => r.track)
+  return (
+    <Shelf title="Picked for you" subtitle="New to you, chosen from playlists that share your favourite artists" loading={status !== 'ready' && !fresh.length} action={{ label: 'See all', to: '/for-you' }} badge={<Badge tone="local">For you</Badge>}>
+      {fresh.slice(0, 14).map((r, i) => (
+        <MediaCard key={r.track.id} to={`/album/${r.track.album.id}`} image={pickImage(r.track.album.images)} title={r.track.name} subtitle={<span title={r.reason}>{artistNames(r.track.artists)}</span>} onPlay={() => void usePlayer.getState().playTracks(tracks, i, { name: 'Fresh finds', path: '/for-you' })} />
+      ))}
+    </Shelf>
   )
 }

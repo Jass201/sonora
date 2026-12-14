@@ -5,7 +5,7 @@ import type { LyricsConfig } from '@/lib/lyrics'
 export type ThemeMode = 'dark' | 'light' | 'system'
 export type AnimationLevel = 'full' | 'reduced' | 'off'
 export type LandingPage = '/' | '/search' | '/library' | '/discover' | '/liked' | '/recent'
-export type NavKey = 'home' | 'search' | 'discover' | 'library' | 'recent' | 'liked' | 'stats' | 'smart' | 'arcade'
+export type NavKey = 'home' | 'search' | 'discover' | 'library' | 'recent' | 'liked' | 'stats' | 'smart' | 'arcade' | 'foryou'
 
 export const ACCENTS = [
   { name: 'Tangerine', value: '#ff7a45' },
@@ -45,7 +45,7 @@ export const useSettings = create<SettingsState>()(
       dynamicBackground: true,
       playerStyle: 'expanded',
       sidebarCollapsed: false,
-      sidebarItems: { home: true, search: true, discover: true, library: true, recent: true, liked: true, stats: true, smart: true, arcade: true },
+      sidebarItems: { home: true, search: true, discover: true, library: true, recent: true, liked: true, stats: true, smart: true, arcade: true, foryou: true },
       showSidebarPlaylists: true,
       animation: 'full',
       landingPage: '/',

@@ -85,14 +85,16 @@ export function AppShell() {
             id="main-scroll"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={transition} className="mx-auto min-h-full max-w-[1320px] pb-36 md:pb-32">
+              <motion.div key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={transition} className="mx-auto min-h-full max-w-[1600px] pb-40 md:pb-36 2xl:px-6">
                 <ErrorBoundary resetKey={location.pathname}>{outlet && cloneElement(outlet)}</ErrorBoundary>
               </motion.div>
             </AnimatePresence>
           </div>
         </main>
+        {/* fade content out beneath the floating player */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-36 bg-gradient-to-t from-[var(--bg)] via-[color-mix(in_srgb,var(--bg)_75%,transparent)] to-transparent md:h-32" aria-hidden />
         <PlayerBar />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 md:hidden">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 md:hidden">
           <div className="pointer-events-auto">
             <MiniPlayer />
             <MobileNav />

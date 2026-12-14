@@ -41,6 +41,9 @@ export interface MenuItem {
   onSelect: () => void
   danger?: boolean
   disabled?: boolean
+  /** Draw a separator above this item. */
+  divider?: boolean
+  hint?: string
 }
 
 /** Context menu anchored to a point (right-click) or element (button). */
@@ -86,9 +89,10 @@ export function Menu({ anchor, items, onClose }: { anchor: { x: number; y: numbe
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.14 }}
           style={{ left: pos?.x ?? anchor.x, top: pos?.y ?? anchor.y }}
-          className="panel fixed z-[90] min-w-[220px] rounded-[6px] p-1.5 shadow-[var(--shadow)]"
+          className="panel fixed z-[90] min-w-[240px] rounded-[10px] p-1.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8),0_0_0_1px_var(--line)]"
         >
-          {items.map((it) => (
+          {items.map((it) => [
+            it.divider && <div key={`${it.label}-div`} className="mx-2 my-1 h-px bg-line" role="separator" />,
             <button
               key={it.label}
               role="menuitem"
@@ -103,9 +107,53 @@ export function Menu({ anchor, items, onClose }: { anchor: { x: number; y: numbe
               )}
             >
               <span className="text-muted [&>svg]:h-4 [&>svg]:w-4">{it.icon}</span>
-              {it.label}
-            </button>
-          ))}
+              <span className="flex-1">{it.label}</span>
+              {it.hint && <kbd className="rounded border border-line px-1.5 text-[10px] text-subtle">{it.hint}</kbd>}
+            </button>,
+          ])}
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+/** A rich panel anchored under a trigger element (used by the top bar menus). */
+export function Popover({ anchor, onClose, children, width = 340, align = 'left', label }: { anchor: DOMRect | null; onClose: () => void; children: ReactNode; width?: number; align?: 'left' | 'right'; label: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!anchor) return
+    const close = (e: Event) => {
+      if (ref.current && e.target instanceof Node && ref.current.contains(e.target)) return
+      onClose()
+    }
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), onClose())
+    const t = setTimeout(() => window.addEventListener('pointerdown', close))
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('resize', onClose)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('resize', onClose)
+    }
+  }, [anchor, onClose])
+  const left = anchor ? Math.max(8, Math.min(window.innerWidth - width - 8, align === 'left' ? anchor.left - 12 : anchor.right - width)) : 0
+  return createPortal(
+    <AnimatePresence>
+      {anchor && (
+        <motion.div
+          ref={ref}
+          role="dialog"
+          aria-label={label}
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.12 } }}
+          transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+          style={{ left, top: anchor.bottom + 10, width, transformOrigin: align === 'left' ? 'top left' : 'top right' }}
+          className="panel fixed z-[90] overflow-hidden rounded-[14px] shadow-[0_30px_80px_-24px_rgb(0_0_0/0.85),0_0_0_1px_var(--line)]"
+        >
+          {children}
         </motion.div>
       )}
     </AnimatePresence>,

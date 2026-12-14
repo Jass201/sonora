@@ -156,7 +156,7 @@ export function SettingsPage() {
         )}
       </Section>
 
-      <Section title="Keyboard shortcuts">
+      <Section id="shortcuts" title="Keyboard shortcuts">
         <Row label="Enable shortcuts" hint="Shortcuts never fire while you're typing in a text field.">
           <Toggle checked={s.shortcutsEnabled} onChange={(v) => s.set({ shortcutsEnabled: v })} label="Enable shortcuts" />
         </Row>

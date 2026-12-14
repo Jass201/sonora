@@ -107,9 +107,13 @@ export function PlayerBar() {
       animate={{ y: 0, opacity: 1, x: '-50%' }}
       transition={{ type: 'spring', stiffness: 220, damping: 28, delay: 0.15 }}
       className={cn(
-        'glass fixed bottom-4 left-1/2 z-40 hidden w-[min(940px,calc(100%-2rem))] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-full pl-2.5 pr-4 shadow-[var(--shadow)] md:grid',
-        compact ? 'h-[60px]' : 'h-[72px]',
+        'fixed bottom-5 left-1/2 z-40 hidden w-[min(980px,calc(100%-2rem))] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-full border border-line-strong pl-2.5 pr-4 backdrop-blur-2xl md:grid 2xl:w-[min(1120px,calc(100%-4rem))]',
+        compact ? 'h-[60px]' : 'h-[72px] 2xl:h-[80px]',
       )}
+      style={{
+        background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
+        boxShadow: '0 28px 70px -26px color-mix(in srgb, var(--dyn-1) 65%, transparent), 0 10px 30px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05)',
+      }}
       aria-label="Player"
     >
       <OutputBadge />
