@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { BarChart3, ChevronDown, Compass, Gamepad2, Heart, History, House, Library, LogOut, Plus, Search, Settings, User as UserIcon, WandSparkles } from 'lucide-react'
@@ -8,6 +8,7 @@ import { useAuth } from '@/store/auth'
 import { cn, pickImage } from '@/lib/utils'
 import { Artwork } from '../ui/primitives'
 import { Menu } from '../ui/overlays'
+import { openSideB } from '../SidePressing'
 
 export const NAV: { key: NavKey; to: string; label: string; icon: typeof House; primary?: boolean }[] = [
   { key: 'home', to: '/', label: 'Listen', icon: House, primary: true },
@@ -43,6 +44,7 @@ export function TopNav({ scrolled }: { scrolled: boolean }) {
   const openCreate = useUI((s) => s.openCreatePlaylist)
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
+  const taps = useRef<number[]>([])
   const [more, setMore] = useState<{ x: number; y: number } | null>(null)
   const [account, setAccount] = useState<{ x: number; y: number } | null>(null)
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -55,7 +57,19 @@ export function TopNav({ scrolled }: { scrolled: boolean }) {
   return (
     <header className={cn('absolute inset-x-0 top-0 z-30 transition-[background,border-color,backdrop-filter] duration-300', scrolled ? 'glass !border-x-0 !border-t-0' : 'border-b border-transparent')}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 md:px-8">
-        <NavLink to="/" aria-label="Sonora home" className="shrink-0">
+        <NavLink
+          to="/"
+          aria-label="Sonora home"
+          className="shrink-0"
+          onClick={() => {
+            const now = performance.now()
+            taps.current = taps.current.filter((t) => now - t < 1600).concat(now)
+            if (taps.current.length >= 5) {
+              taps.current = []
+              openSideB()
+            }
+          }}
+        >
           <Logo />
         </NavLink>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

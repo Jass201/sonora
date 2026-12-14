@@ -192,6 +192,15 @@ body {
   }
 }
 
+[data-side-b='rewind'] #root > * {
+  animation: side-b-rewind 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes side-b-rewind {
+  0% { transform: none; filter: none; }
+  35% { transform: rotate(-6deg) scale(0.94); filter: blur(1.5px) saturate(1.6); }
+  60% { transform: rotate(3deg) scale(0.97); filter: blur(0.5px); }
+  100% { transform: none; filter: none; }
+}
 @keyframes spin {
   to { transform: rotate(360deg); }
 }

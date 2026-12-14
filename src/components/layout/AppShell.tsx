@@ -15,6 +15,7 @@ import { PlayerBar, MiniPlayer } from '../player/PlayerBar'
 import { NowPlaying } from '../player/NowPlaying'
 import { SidePanel, SleepTimerModal } from '../player/panels'
 import { CommandPalette } from '../CommandPalette'
+import { SidePressing } from '../SidePressing'
 import { AddToPlaylistModal, CreatePlaylistModal, ErrorBoundary, Toasts } from '../GlobalModals'
 
 export function AppShell() {
@@ -104,6 +105,7 @@ export function AppShell() {
         <AddToPlaylistModal />
         <SleepTimerModal />
         <Toasts />
+        <SidePressing />
       </div>
     </MotionConfig>
   )

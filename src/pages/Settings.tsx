@@ -12,6 +12,7 @@ import { cn, pickImage } from '@/lib/utils'
 import { SHORTCUTS } from '@/hooks/useAppEffects'
 import { Artwork, Badge, Button, Segmented, Toggle } from '@/components/ui/primitives'
 import { NAV } from '@/components/layout/Sidebar'
+import { JS_GOLD } from '@/components/SidePressing'
 
 function Section({ id, title, children, description }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
@@ -72,7 +73,7 @@ export function SettingsPage() {
         </Row>
         <Row label="Accent colour">
           <div className="flex items-center gap-2">
-            {ACCENTS.map((a) => (
+            {[...ACCENTS, ...(s.secretPressing ? [{ name: 'JS Gold — from the secret pressing', value: JS_GOLD }] : [])].map((a) => (
               <button key={a.value} onClick={() => s.set({ accent: a.value })} aria-label={a.name} title={a.name} className={cn('h-7 w-7 rounded-full transition-transform hover:scale-110', s.accent === a.value && 'ring-2 ring-fg ring-offset-2 ring-offset-bg')} style={{ background: a.value }} />
             ))}
             <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full border border-line-strong" title="Custom colour" style={{ background: 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }}>

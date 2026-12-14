@@ -29,6 +29,7 @@ interface SettingsState {
   shortcutsEnabled: boolean
   lyrics: LyricsConfig
   searchHistory: string[]
+  secretPressing: boolean
   set: (patch: Partial<Omit<SettingsState, 'set' | 'toggleNav' | 'pushSearch' | 'clearSearchHistory' | 'removeSearch'>>) => void
   toggleNav: (key: NavKey) => void
   pushSearch: (q: string) => void
@@ -51,6 +52,7 @@ export const useSettings = create<SettingsState>()(
       shortcutsEnabled: true,
       lyrics: { provider: 'local', endpoint: '' },
       searchHistory: [],
+      secretPressing: false,
       set: (patch) => set(patch),
       toggleNav: (key) => set((s) => ({ sidebarItems: { ...s.sidebarItems, [key]: s.sidebarItems[key] === false } })),
       pushSearch: (q) =>
