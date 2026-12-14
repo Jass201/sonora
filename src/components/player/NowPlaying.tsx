@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
-import { ChevronDown, ListMusic, MicVocal, MonitorSpeaker, Moon, Waves } from 'lucide-react'
+import { ChevronDown, Gamepad2, ListMusic, MicVocal, MonitorSpeaker, Moon, Waves } from 'lucide-react'
 import { usePlayer } from '@/store/player'
 import { useUI } from '@/store/ui'
 import { useSettings } from '@/store/settings'
@@ -135,6 +135,9 @@ export function NowPlaying() {
                 <IconButton label="Toggle visualizer" active={showViz} onClick={() => setShowViz((v) => !v)} className="hidden text-white/70 hover:bg-white/10 hover:text-white md:inline-flex">
                   <Waves className="h-4 w-4" />
                 </IconButton>
+                <Link to="/arcade" onClick={() => setOpen(false)} aria-label="Play a game that fits this music" title="Play along in the Arcade" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">
+                  <Gamepad2 className="h-4 w-4" />
+                </Link>
                 <IconButton label="Sleep timer" onClick={() => setSleepMenu(true)} className="text-white/70 hover:bg-white/10 hover:text-white">
                   <Moon className="h-4 w-4" />
                 </IconButton>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { BarChart3, ChevronDown, Compass, Heart, History, House, Library, LogOut, Plus, Search, Settings, User as UserIcon, WandSparkles } from 'lucide-react'
+import { BarChart3, ChevronDown, Compass, Gamepad2, Heart, History, House, Library, LogOut, Plus, Search, Settings, User as UserIcon, WandSparkles } from 'lucide-react'
 import { useSettings, type NavKey } from '@/store/settings'
 import { useUI } from '@/store/ui'
 import { useAuth } from '@/store/auth'
@@ -18,6 +18,7 @@ export const NAV: { key: NavKey; to: string; label: string; icon: typeof House; 
   { key: 'liked', to: '/liked', label: 'Liked Songs', icon: Heart },
   { key: 'stats', to: '/stats', label: 'Listening Stats', icon: BarChart3 },
   { key: 'smart', to: '/smart', label: 'Smart Playlists', icon: WandSparkles },
+  { key: 'arcade', to: '/arcade', label: 'Arcade', icon: Gamepad2 },
 ]
 
 export function Logo({ collapsed }: { collapsed?: boolean }) {
@@ -46,8 +47,9 @@ export function TopNav({ scrolled }: { scrolled: boolean }) {
   const [account, setAccount] = useState<{ x: number; y: number } | null>(null)
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-  const primary = NAV.filter((n) => n.primary && items[n.key])
-  const secondary = NAV.filter((n) => !n.primary && items[n.key])
+  // Keys missing from older saved settings count as visible
+  const primary = NAV.filter((n) => n.primary && items[n.key] !== false)
+  const secondary = NAV.filter((n) => !n.primary && items[n.key] !== false)
   const secondaryActive = secondary.find((n) => isActive(location.pathname, n.to))
 
   return (

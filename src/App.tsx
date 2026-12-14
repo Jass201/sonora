@@ -20,6 +20,7 @@ const DiscoverPage = lazy(() => import('@/pages/Discover').then((m) => ({ defaul
 const MoodPage = lazy(() => import('@/pages/Discover').then((m) => ({ default: m.MoodPage })))
 const StatsPage = lazy(() => import('@/pages/Stats').then((m) => ({ default: m.StatsPage })))
 const SmartPlaylistsPage = lazy(() => import('@/pages/SmartPlaylists').then((m) => ({ default: m.SmartPlaylistsPage })))
+const ArcadePage = lazy(() => import('@/pages/Arcade').then((m) => ({ default: m.ArcadePage })))
 const SettingsPage = lazy(() => import('@/pages/Settings').then((m) => ({ default: m.SettingsPage })))
 
 const S = (el: ReactNode) => (
@@ -50,6 +51,7 @@ const router = createBrowserRouter([
       { path: 'discover/:mood', element: S(<MoodPage />) },
       { path: 'stats', element: S(<StatsPage />) },
       { path: 'smart', element: S(<SmartPlaylistsPage />) },
+      { path: 'arcade', element: S(<ArcadePage />) },
       { path: 'settings', element: S(<SettingsPage />) },
       {
         path: '*',

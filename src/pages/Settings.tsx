@@ -105,7 +105,7 @@ export function SettingsPage() {
         <Row label="Navigation links" hint="Listen, Discover, Library and Search sit in the top bar; the rest are under “More”.">
           <div className="flex max-w-sm flex-wrap justify-end gap-1.5">
             {NAV.map((n) => (
-              <button key={n.key} onClick={() => s.toggleNav(n.key)} aria-pressed={s.sidebarItems[n.key]} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', s.sidebarItems[n.key] ? 'border-accent/50 bg-accent/15' : 'border-line text-muted hover:text-fg')}>
+              <button key={n.key} onClick={() => s.toggleNav(n.key)} aria-pressed={s.sidebarItems[n.key] !== false} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', s.sidebarItems[n.key] !== false ? 'border-accent/50 bg-accent/15' : 'border-line text-muted hover:text-fg')}>
                 {n.label}
               </button>
             ))}

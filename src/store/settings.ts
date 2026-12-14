@@ -5,7 +5,7 @@ import type { LyricsConfig } from '@/lib/lyrics'
 export type ThemeMode = 'dark' | 'light' | 'system'
 export type AnimationLevel = 'full' | 'reduced' | 'off'
 export type LandingPage = '/' | '/search' | '/library' | '/discover' | '/liked' | '/recent'
-export type NavKey = 'home' | 'search' | 'discover' | 'library' | 'recent' | 'liked' | 'stats' | 'smart'
+export type NavKey = 'home' | 'search' | 'discover' | 'library' | 'recent' | 'liked' | 'stats' | 'smart' | 'arcade'
 
 export const ACCENTS = [
   { name: 'Tangerine', value: '#ff7a45' },
@@ -44,7 +44,7 @@ export const useSettings = create<SettingsState>()(
       dynamicBackground: true,
       playerStyle: 'expanded',
       sidebarCollapsed: false,
-      sidebarItems: { home: true, search: true, discover: true, library: true, recent: true, liked: true, stats: true, smart: true },
+      sidebarItems: { home: true, search: true, discover: true, library: true, recent: true, liked: true, stats: true, smart: true, arcade: true },
       showSidebarPlaylists: true,
       animation: 'full',
       landingPage: '/',
@@ -52,7 +52,7 @@ export const useSettings = create<SettingsState>()(
       lyrics: { provider: 'local', endpoint: '' },
       searchHistory: [],
       set: (patch) => set(patch),
-      toggleNav: (key) => set((s) => ({ sidebarItems: { ...s.sidebarItems, [key]: !s.sidebarItems[key] } })),
+      toggleNav: (key) => set((s) => ({ sidebarItems: { ...s.sidebarItems, [key]: s.sidebarItems[key] === false } })),
       pushSearch: (q) =>
         set((s) => {
           const t = q.trim()

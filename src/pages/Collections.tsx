@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { BarChart3, Heart, History, Library as LibraryIcon, Loader2, Plus, WandSparkles } from 'lucide-react'
+import { BarChart3, Gamepad2, Heart, History, Library as LibraryIcon, Loader2, Plus, WandSparkles } from 'lucide-react'
 import { useInView } from '@/hooks/misc'
 import { useQuery, usePaged } from '@/hooks/useQuery'
 import * as api from '@/lib/spotify/api'
@@ -27,12 +27,13 @@ export function LibraryPage() {
           <Plus className="h-4 w-4" /> New playlist
         </Button>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
           { to: '/liked', label: 'Liked Songs', icon: Heart, bg: 'from-[#ff7a45] to-[#7a2e12]' },
           { to: '/recent', label: 'Recently Played', icon: History, bg: 'from-[#d6a24a] to-[#5a3d12]' },
           { to: '/stats', label: 'Listening Stats', icon: BarChart3, bg: 'from-[#3aa39a] to-[#123a36]' },
           { to: '/smart', label: 'Smart Playlists', icon: WandSparkles, bg: 'from-[#a78bd4] to-[#3a2a55]' },
+          { to: '/arcade', label: 'Arcade', icon: Gamepad2, bg: 'from-[#e46a8a] to-[#4a1a2a]' },
         ].map((t) => (
           <Link key={t.to} to={t.to} className="group flex items-center gap-3 rounded-[6px] bg-surface-2/70 p-2 pr-4 transition-colors hover:bg-surface-3">
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${t.bg} text-white shadow-lg transition-transform group-hover:scale-105`}>
