@@ -30,6 +30,11 @@ interface SettingsState {
   lyrics: LyricsConfig
   searchHistory: string[]
   secretPressing: boolean
+  lyricsStyle: 'stage' | 'classic'
+  weatherCity: { name: string; lat: number; lon: number } | null
+  useGeolocation: boolean
+  aiKey: string
+  aiModel: string
   set: (patch: Partial<Omit<SettingsState, 'set' | 'toggleNav' | 'pushSearch' | 'clearSearchHistory' | 'removeSearch'>>) => void
   toggleNav: (key: NavKey) => void
   pushSearch: (q: string) => void
@@ -53,6 +58,11 @@ export const useSettings = create<SettingsState>()(
       lyrics: { provider: 'local', endpoint: '' },
       searchHistory: [],
       secretPressing: false,
+      lyricsStyle: 'stage',
+      weatherCity: null,
+      useGeolocation: false,
+      aiKey: '',
+      aiModel: 'claude-haiku-5-5',
       set: (patch) => set(patch),
       toggleNav: (key) => set((s) => ({ sidebarItems: { ...s.sidebarItems, [key]: s.sidebarItems[key] === false } })),
       pushSearch: (q) =>

@@ -49,6 +49,7 @@ export function SettingsPage() {
   const togglePanel = useUI((x) => x.togglePanel)
   const location = useLocation()
   const [endpoint, setEndpoint] = useState(s.lyrics.endpoint)
+  const [aiKey, setAiKey] = useState(s.aiKey)
 
   useEffect(() => {
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' })
@@ -154,6 +155,34 @@ export function SettingsPage() {
             </div>
           </div>
         )}
+      </Section>
+
+      <Section id="assistant" title="Music assistant" description="The Ask mode on Home works out of the box. Add your own Anthropic API key to let Claude understand free-form requests.">
+        <div className="py-3.5">
+          <label htmlFor="ai-key" className="text-sm font-medium">Anthropic API key</label>
+          <p className="mt-0.5 text-xs text-muted">
+            Stored only in this browser and sent only to Anthropic. Anyone with access to this browser could read it, so use a key with a spending limit. Get one at console.anthropic.com.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <input id="ai-key" type="password" autoComplete="off" value={aiKey} onChange={(e) => setAiKey(e.target.value)} placeholder="sk-ant-…" className="h-10 flex-1 rounded-full border border-line bg-surface-2 px-4 font-mono text-xs outline-none focus:border-accent" />
+            <Button onClick={() => { s.set({ aiKey: aiKey.trim() }); toast({ title: aiKey.trim() ? 'Claude connected' : 'API key removed', tone: 'success' }) }}>Save</Button>
+            {s.aiKey && <Button variant="ghost" onClick={() => { setAiKey(''); s.set({ aiKey: '' }) }}>Remove</Button>}
+          </div>
+        </div>
+        <Row label="Claude model" hint="Haiku is fastest and cheapest; Sonnet is smarter.">
+          <select value={s.aiModel} onChange={(e) => s.set({ aiModel: e.target.value })} className="h-9 rounded-full border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent" aria-label="Claude model">
+            <option value="claude-haiku-5-5">Claude Haiku 5.5</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+          </select>
+        </Row>
+      </Section>
+
+      <Section id="weather" title="Weather on Home" description="Used for the daily briefing and the weather song. Forecasts come from Open-Meteo; your place name is looked up with BigDataCloud.">
+        <Row label="Location" hint={s.weatherCity ? `City: ${s.weatherCity.name}` : s.useGeolocation ? 'Using your device location' : 'Not set'}>
+          <div className="flex gap-2">
+            {(s.weatherCity || s.useGeolocation) && <Button variant="ghost" onClick={() => s.set({ weatherCity: null, useGeolocation: false })}>Forget location</Button>}
+          </div>
+        </Row>
       </Section>
 
       <Section id="shortcuts" title="Keyboard shortcuts">

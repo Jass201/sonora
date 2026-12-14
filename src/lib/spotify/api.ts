@@ -88,6 +88,7 @@ export async function removeFromLibrary(uris: string[]) {
 export const getPlaylist = (id: string) => spotify<Playlist>(`/playlists/${id}`, { query: { fields: undefined } })
 export const getPlaylistItems = (id: string, offset = 0, limit = 50) =>
   spotify<Paging<PlaylistEntry>>(`/playlists/${id}/items`, { query: { offset, limit } })
+export const getTrack = (id: string) => spotify<Track>(`/tracks/${id}`, { ttl: 30 * 60_000 })
 export const getAlbum = (id: string) => spotify<Album>(`/albums/${id}`, { ttl: 10 * 60_000 })
 export const getAlbumTracks = (id: string, offset = 0) => spotify<Paging<SimplifiedTrack>>(`/albums/${id}/tracks`, { query: { offset, limit: 50 } })
 export const getArtist = (id: string) => spotify<Artist>(`/artists/${id}`, { ttl: 10 * 60_000 })

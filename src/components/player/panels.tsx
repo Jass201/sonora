@@ -126,6 +126,8 @@ function QueueRow({ item, active, dragHandle }: { item: QueueItem; active?: bool
 export function LyricsView({ compact, large }: { compact?: boolean; large?: boolean }) {
   const track = usePlayer((s) => s.current?.track)
   const config = useSettings((s) => s.lyrics)
+  const lyricsStyle = useSettings((s) => s.lyricsStyle)
+  const setSettings = useSettings((s) => s.set)
   const seek = usePlayer((s) => s.seek)
   const [state, setState] = useState<{ loading: boolean; lyrics: Lyrics | null; error: string | null }>({ loading: false, lyrics: null, error: null })
   const [nonce, setNonce] = useState(0)
@@ -217,7 +219,22 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
           {state.lyrics.synced ? 'Synced' : 'Unsynced'} · {state.lyrics.source}
         </span>
         <div className="flex items-center gap-1">
-          {state.lyrics.synced && (
+          {large && state.lyrics.synced && (
+            <div className="mr-1 flex rounded-full bg-white/10 p-0.5" role="group" aria-label="Lyrics style">
+              {(['stage', 'classic'] as const).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => setSettings({ lyricsStyle: v })}
+                  aria-pressed={lyricsStyle === v}
+                  className={cn('relative rounded-full px-3 py-1 font-semibold capitalize transition-colors', lyricsStyle === v ? 'text-black' : 'text-white/70 hover:text-white')}
+                >
+                  {lyricsStyle === v && <motion.span layoutId="lyrics-style" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                  <span className="relative">{v}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {state.lyrics.synced && !(large && lyricsStyle === 'stage') && (
             <button onClick={() => setMode(mode === 'compact' ? 'full' : 'compact')} className="rounded-full px-2 py-1 font-semibold hover:bg-hover hover:text-fg">
               {mode === 'compact' ? 'Full' : 'Compact'}
             </button>
@@ -235,7 +252,7 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
           )}
         </div>
       </div>
-      {large && state.lyrics.synced && !isCompact ? (
+      {large && state.lyrics.synced && !isCompact && lyricsStyle === 'stage' ? (
         <div className="min-h-0 flex-1">
           <ImmersiveLyrics lines={lines} onSeek={(ms) => void seek(ms)} />
         </div>
@@ -266,7 +283,7 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
       </div>
       )}
       <AnimatePresence>
-        {!following && state.lyrics.synced && !(large && !isCompact) && (
+        {!following && state.lyrics.synced && !(large && !isCompact && lyricsStyle === 'stage') && (
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

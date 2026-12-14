@@ -1,17 +1,14 @@
 import { useEffect, useMemo } from 'react'
 import { useRecs } from '@/store/recs'
-import { Link } from 'react-router'
-import { motion } from 'framer-motion'
-import { Heart, Play } from 'lucide-react'
 import { useQuery } from '@/hooks/useQuery'
 import * as api from '@/lib/spotify/api'
 import type { SimplifiedAlbum, Track } from '@/lib/spotify/types'
-import { artistNames, greeting, pickImage, stripHtml } from '@/lib/utils'
-import { useAuth } from '@/store/auth'
+import { artistNames, pickImage, stripHtml } from '@/lib/utils'
 import { usePlayer } from '@/store/player'
-import { usePalette } from '@/hooks/misc'
 import { MediaCard, Shelf } from '@/components/ui/cards'
-import { Artwork, Badge, ErrorState, Skeleton } from '@/components/ui/primitives'
+import { Briefing } from '@/components/home/Briefing'
+import { AskBar } from '@/components/home/AskBar'
+import { Badge, ErrorState } from '@/components/ui/primitives'
 import { errorMessage } from '@/lib/spotify/client'
 import { toast } from '@/store/ui'
 
@@ -44,7 +41,6 @@ export async function playArtist(a: { id: string; name: string }) {
 }
 
 export function HomePage() {
-  const user = useAuth((s) => s.user)
   const recent = useQuery(() => api.getRecentlyPlayed(50), [])
   const playlists = useQuery(() => api.getMyPlaylists(0, 20), [])
   const topArtists = useQuery(() => api.getTopArtists('short_term', 20), [])
@@ -68,31 +64,12 @@ export function HomePage() {
     return [...seen.values()].slice(0, 12)
   }, [recentTracks, topArtists.data])
 
-  const featured = recentTracks[0] ?? topTracks.data?.items[0]
-  const name = user?.display_name?.split(' ')[0]
 
   return (
     <div className="px-3 pt-16 md:px-5">
-      <header className="px-3 pt-8 md:pt-12">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-muted">
-          {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-1 font-display text-5xl font-semibold md:text-7xl 3xl:text-8xl" style={{ lineHeight: 1, letterSpacing: '-0.035em' }}>
-          {greeting()},{' '}
-          <span className="italic text-accent">{name ?? 'friend'}.</span>
-        </motion.h1>
-      </header>
-
-      <div className="mt-10 grid gap-10 px-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14 3xl:grid-cols-[auto_minmax(0,1fr)] 3xl:gap-28">
-        {featured ? (
-          <FeaturedSleeve
-            track={featured}
-            onPlay={() => void usePlayer.getState().playTracks(recentTracks.length ? recentTracks : (topTracks.data?.items ?? []), 0, { name: 'Recently played', path: '/recent' })}
-          />
-        ) : (
-          <Skeleton className="h-64 rounded-[6px]" />
-        )}
-        <PlaylistIndex playlists={playlists.data?.items ?? []} loading={playlists.loading} />
+      <Briefing />
+      <div className="mt-14 md:mt-16">
+        <AskBar />
       </div>
 
       <div className="mt-14">
@@ -182,82 +159,6 @@ function SectionError({ title, message, onRetry }: { title: string; message: str
       <h2 className="mb-3 font-display text-2xl font-semibold">{title}</h2>
       <ErrorState message={message} onRetry={onRetry} />
     </section>
-  )
-}
-
-function PlaylistIndex({ playlists, loading }: { playlists: { id: string; name: string; images: { url: string }[] | null; owner: { display_name: string | null } }[]; loading: boolean }) {
-  const ctxPath = usePlayer((s) => s.context?.path)
-  return (
-    <section aria-label="Your playlists">
-      <div className="rule-heading mb-2">
-        <h2 className="font-display text-xl font-semibold">Your playlists</h2>
-        <Link to="/library" className="order-last text-xs font-semibold text-muted hover:text-accent">
-          All →
-        </Link>
-      </div>
-      <ol className="3xl:grid 3xl:grid-cols-2 3xl:gap-x-12">
-        <li>
-          <Link to="/liked" className="group flex items-center gap-4 border-b border-line py-2.5">
-            <span className="w-6 font-display text-sm italic text-subtle">00</span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-[3px] bg-accent text-white">
-              <Heart className="h-4 w-4" fill="currentColor" />
-            </span>
-            <span className="flex-1 truncate font-display text-[17px] font-semibold transition-colors group-hover:text-accent">Liked Songs</span>
-          </Link>
-        </li>
-        {loading && Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-2 h-10" />)}
-        {playlists.slice(0, 11).map((p, i) => (
-          <motion.li key={p.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }} className={i >= 6 ? 'hidden 3xl:block' : undefined}>
-            <Link to={`/playlist/${p.id}`} className="group flex items-center gap-4 border-b border-line py-2.5">
-              <span className="w-6 font-display text-sm italic text-subtle">{String(i + 1).padStart(2, '0')}</span>
-              <Artwork src={pickImage(p.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-[3px]" />
-              <span className={`flex-1 truncate font-display text-[17px] font-semibold transition-colors group-hover:text-accent ${ctxPath === `/playlist/${p.id}` ? 'text-accent' : ''}`}>{p.name}</span>
-              <button
-                aria-label={`Play ${p.name}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  void playPlaylist(p)
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-muted opacity-0 transition-all hover:border-accent hover:text-accent group-hover:opacity-100 focus-visible:opacity-100"
-              >
-                <Play className="ml-0.5 h-3.5 w-3.5" fill="currentColor" />
-              </button>
-            </Link>
-          </motion.li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function FeaturedSleeve({ track, onPlay }: { track: Track; onPlay: () => void }) {
-  const art = pickImage(track.album.images, 640)
-  const palette = usePalette(art)
-  const playingHere = usePlayer((s) => s.context?.path === '/recent')
-  const isPlaying = usePlayer((s) => s.isPlaying)
-  return (
-    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="relative flex flex-col gap-8 sm:flex-row sm:items-center">
-      <Link to={`/album/${track.album.id}`} className="group relative block w-56 shrink-0 self-center sm:mr-28 sm:w-64 sm:self-auto 3xl:mr-36 3xl:w-80 4xl:w-96">
-        <div
-          className={`vinyl absolute inset-y-[4%] left-0 aspect-square translate-x-[42%] transition-transform duration-700 group-hover:translate-x-[54%] ${playingHere && isPlaying ? 'spin' : ''}`}
-          style={{ ['--label' as string]: palette.primary }}
-          aria-hidden
-        />
-        <Artwork src={art} alt={track.album.name} priority className="relative aspect-square w-full shadow-[0_30px_60px_-24px_rgb(0_0_0/0.85)]" rounded="rounded-[4px]" />
-      </Link>
-      <div className="min-w-0 text-center sm:text-left">
-        <p className="text-sm font-medium text-accent">Jump back in</p>
-        <h2 className="mt-1 font-display text-4xl font-semibold md:text-5xl" style={{ lineHeight: 1.02, letterSpacing: '-0.03em' }}>
-          {track.album.name}
-        </h2>
-        <p className="mt-2 text-muted">
-          {artistNames(track.album.artists)} · <span className="font-display italic">last played “{track.name}”</span>
-        </p>
-        <button onClick={onPlay} className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_var(--accent)] transition-transform hover:scale-[1.03] active:scale-95">
-          <Play className="h-4 w-4" fill="currentColor" /> Resume listening
-        </button>
-      </div>
-    </motion.section>
   )
 }
 
