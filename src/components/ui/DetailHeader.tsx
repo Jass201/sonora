@@ -16,6 +16,7 @@ export function DetailHeader({
   loading,
   gradient,
   icon,
+  contextPath,
 }: {
   image?: string
   kind: string
@@ -26,39 +27,57 @@ export function DetailHeader({
   loading?: boolean
   gradient?: string
   icon?: ReactNode
+  contextPath?: string
 }) {
   const palette = usePalette(image)
-  const bg = gradient ?? `linear-gradient(180deg, color-mix(in srgb, ${palette.primary} 70%, transparent) 0%, color-mix(in srgb, ${palette.dark} 60%, transparent) 70%, transparent 100%)`
+  const playingHere = usePlayer((s) => Boolean(contextPath) && s.context?.path === contextPath)
+  const isPlaying = usePlayer((s) => s.isPlaying)
+  const glow = gradient ? undefined : palette.primary
   return (
     <div className="relative">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] transition-[background] duration-1000"
-        style={{ background: bg, opacity: gradient ? 0.75 : 1, maskImage: 'linear-gradient(to bottom, black 45%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black 45%, transparent)' }}
-        aria-hidden
-      />
-      <div className="relative flex flex-col items-center gap-6 px-6 pb-6 pt-20 text-center md:flex-row md:items-end md:px-8 md:text-left">
-        {loading ? (
-          <Skeleton className={cn('h-48 w-48 shrink-0 md:h-56 md:w-56', round ? 'rounded-full' : 'rounded-2xl')} />
-        ) : icon ? (
-          <div className="flex h-48 w-48 shrink-0 items-center justify-center rounded-2xl shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] md:h-56 md:w-56" style={{ background: gradient }}>
-            {icon}
-          </div>
-        ) : (
-          <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 22 }}>
-            <Artwork src={image} alt={title} priority className="h-48 w-48 shrink-0 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] md:h-56 md:w-56" rounded={round ? 'rounded-full' : 'rounded-2xl'} />
-          </motion.div>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fg/70">{kind}</p>
+      {glow && (
+        <div
+          className="pointer-events-none absolute -left-24 -top-32 h-[520px] w-[720px] rounded-full opacity-25 blur-[110px] transition-[background] duration-1000"
+          style={{ background: glow }}
+          aria-hidden
+        />
+      )}
+      <div className="relative flex flex-col items-center gap-8 px-6 pb-4 pt-24 text-center md:flex-row md:items-end md:gap-12 md:px-8 md:text-left">
+        <div className="relative shrink-0 md:mr-32">
+          {!round && !loading && (
+            <motion.div
+              initial={{ x: 0 }}
+              animate={{ x: playingHere ? '56%' : '40%' }}
+              transition={{ type: 'spring', stiffness: 90, damping: 16, delay: 0.25 }}
+              className="absolute inset-y-[4%] left-0 hidden aspect-square md:block"
+              aria-hidden
+            >
+              <div className={cn('vinyl absolute inset-0', playingHere && isPlaying && 'spin')} style={{ ['--label' as string]: gradient ? 'var(--accent)' : palette.primary }} />
+            </motion.div>
+          )}
           {loading ? (
-            <Skeleton className="mt-3 h-12 w-2/3" />
+            <Skeleton className={cn('h-52 w-52 md:h-60 md:w-60', round ? 'rounded-full' : 'rounded-[4px]')} />
+          ) : icon ? (
+            <div className="relative flex h-52 w-52 items-center justify-center rounded-[4px] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60" style={{ background: gradient }}>
+              {icon}
+            </div>
           ) : (
-            <h1 className="mt-2 line-clamp-2 text-4xl font-extrabold tracking-tight text-balance md:text-6xl" style={{ lineHeight: 1.05 }}>
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 22 }} className="relative">
+              <Artwork src={image} alt={title} priority className="h-52 w-52 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] md:h-60 md:w-60" rounded={round ? 'rounded-full' : 'rounded-[4px]'} />
+            </motion.div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 pb-1">
+          <p className="text-sm font-medium text-accent first-letter:uppercase">{kind}</p>
+          {loading ? (
+            <Skeleton className="mt-3 h-14 w-2/3" />
+          ) : (
+            <h1 className="mt-1 line-clamp-2 font-display text-[44px] font-semibold text-balance md:text-[68px]" style={{ lineHeight: 1.02, letterSpacing: '-0.03em' }}>
               {title}
             </h1>
           )}
-          {description && <div className="mt-3 line-clamp-2 text-sm text-fg/70">{description}</div>}
-          {meta && <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-fg/80 md:justify-start">{meta}</div>}
+          {description && <div className="mt-3 line-clamp-2 max-w-2xl font-display text-lg italic text-muted">{description}</div>}
+          {meta && <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted md:justify-start">{meta}</div>}
         </div>
       </div>
     </div>
@@ -71,20 +90,20 @@ export function ActionRow({ onPlay, onShuffle, contextPath, children, disabled }
   const togglePlay = usePlayer((s) => s.togglePlay)
   const playing = active && isPlaying
   return (
-    <div className="relative flex items-center gap-3 px-6 py-4 md:px-8">
+    <div className="relative flex flex-wrap items-center justify-center gap-2 px-6 pb-6 pt-4 md:justify-start md:px-8">
       <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.92 }}
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.96 }}
         disabled={disabled}
         onClick={() => (active ? void togglePlay() : onPlay())}
-        aria-label={playing ? 'Pause' : 'Play'}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_12px_36px_-8px_var(--accent)] disabled:opacity-40"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_var(--accent)] disabled:opacity-40"
       >
-        {playing ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-0.5 h-6 w-6" fill="currentColor" />}
+        {playing ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="h-4 w-4" fill="currentColor" />}
+        {playing ? 'Pause' : active ? 'Resume' : 'Play'}
       </motion.button>
       {onShuffle && (
-        <button onClick={onShuffle} disabled={disabled} aria-label="Shuffle play" title="Shuffle play" className="rounded-full p-2.5 text-muted transition hover:bg-hover hover:text-fg disabled:opacity-40">
-          <Shuffle className="h-5 w-5" />
+        <button onClick={onShuffle} disabled={disabled} className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-fg/90 transition-colors hover:border-accent hover:text-accent disabled:opacity-40">
+          <Shuffle className="h-4 w-4" /> Shuffle
         </button>
       )}
       {children}
@@ -93,5 +112,5 @@ export function ActionRow({ onPlay, onShuffle, contextPath, children, disabled }
 }
 
 export function Dot() {
-  return <span className="text-fg/40">•</span>
+  return <span className="text-fg/30">·</span>
 }

@@ -97,14 +97,14 @@ export function SmartPlaylistsPage() {
 
   return (
     <div className="px-4 pt-20 md:px-8">
-      <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight md:text-4xl">
+      <h1 className="flex items-center gap-3 font-display text-4xl font-semibold md:text-5xl">
         <WandSparkles className="h-8 w-8 text-accent" /> Smart playlists
       </h1>
       <p className="mt-1 text-sm text-muted">Generate a playlist from your taste, then play it or save it to Spotify.</p>
 
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {SOURCES.map((s) => (
-          <button key={s.id} onClick={() => changeSource(s.id)} className={cn('relative rounded-2xl border p-4 text-left transition-all', source === s.id ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface/50 hover:bg-hover')}>
+          <button key={s.id} onClick={() => changeSource(s.id)} className={cn('relative rounded-[6px] border p-4 text-left transition-all', source === s.id ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface/50 hover:bg-hover')}>
             <s.icon className={cn('h-5 w-5', source === s.id ? 'text-accent' : 'text-muted')} />
             <p className="mt-3 text-sm font-semibold">{s.label}</p>
             <p className="text-xs text-muted">{s.desc}</p>

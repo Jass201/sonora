@@ -69,6 +69,7 @@ export function NowPlaying() {
   const setOpen = useUI((s) => s.setNowPlaying)
   const setSleepMenu = useUI((s) => s.setSleepMenu)
   const track = usePlayer((s) => s.current?.track)
+  const isPlaying = usePlayer((s) => s.isPlaying)
   const context = usePlayer((s) => s.context)
   const { next, previousTrack } = usePlayer.getState()
   const dynamic = useSettings((s) => s.dynamicBackground)
@@ -127,8 +128,8 @@ export function NowPlaying() {
                 <ChevronDown className="h-6 w-6" />
               </IconButton>
               <div className="min-w-0 text-center">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">Playing from</p>
-                <p className="truncate text-sm font-semibold">{context?.name ?? 'Your queue'}</p>
+                <p className="text-xs text-white/50">Playing from</p>
+                <p className="truncate font-display text-base font-semibold italic">{context?.name ?? 'Your queue'}</p>
               </div>
               <div className="flex items-center gap-1">
                 <IconButton label="Toggle visualizer" active={showViz} onClick={() => setShowViz((v) => !v)} className="hidden text-white/70 hover:bg-white/10 hover:text-white md:inline-flex">
@@ -154,13 +155,15 @@ export function NowPlaying() {
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={0.35}
                     onDragEnd={onArtDrag}
-                    className="w-full max-w-[min(72vw,52vh,520px)] cursor-grab active:cursor-grabbing"
-                    style={{ perspective: 1000 }}
+                    className="relative mr-[34%] w-full max-w-[min(56vw,48vh,440px)] cursor-grab active:cursor-grabbing"
                   >
-                    <Artwork src={art} alt={track?.album?.name ?? ''} priority className="aspect-square w-full shadow-[0_40px_120px_-20px_rgb(0_0_0/0.8)]" rounded="rounded-[20px]" />
+                    <motion.div className="absolute inset-y-[3%] left-0 aspect-square" animate={{ x: isPlaying ? '44%' : '22%' }} transition={{ type: 'spring', stiffness: 70, damping: 15 }} aria-hidden>
+                      <div className={cn('vinyl absolute inset-0', isPlaying && 'spin')} style={{ ['--label' as string]: palette.primary }} />
+                    </motion.div>
+                    <Artwork src={art} alt={track?.album?.name ?? ''} priority className="relative aspect-square w-full shadow-[0_40px_100px_-20px_rgb(0_0_0/0.85)]" rounded="rounded-[4px]" />
                   </motion.div>
                 </AnimatePresence>
-                {showViz && <Visualizer className="mt-6 hidden max-w-[min(72vw,52vh,520px)] opacity-80 md:block" />}
+                {showViz && <Visualizer className="mt-6 hidden max-w-[min(56vw,48vh,440px)] -translate-x-[17%] opacity-80 md:block" />}
               </div>
 
               {/* Side panel (lyrics / queue / devices) */}
@@ -172,7 +175,7 @@ export function NowPlaying() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 30 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-                    className={cn('min-h-0 flex-1 overflow-hidden rounded-3xl lg:max-w-[560px] lg:self-stretch', side !== 'lyrics' && 'bg-black/25 p-3 backdrop-blur-xl')}
+                    className={cn('min-h-0 flex-1 overflow-hidden rounded-[8px] lg:max-w-[560px] lg:self-stretch', side !== 'lyrics' && 'bg-black/25 p-3 backdrop-blur-xl')}
                     data-theme="dark"
                   >
                     <div className="scroll-thin h-full overflow-y-auto">{side === 'lyrics' ? <LyricsView large /> : side === 'queue' ? <QueueView /> : <DevicesView />}</div>
@@ -187,7 +190,7 @@ export function NowPlaying() {
                 <div className="min-w-0">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div key={track?.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                      <h2 className="truncate text-2xl font-bold tracking-tight md:text-3xl">{track?.name ?? 'Nothing playing'}</h2>
+                      <h2 className="truncate font-display text-3xl font-semibold md:text-4xl">{track?.name ?? 'Nothing playing'}</h2>
                       <p className="truncate text-base text-white/65">
                         {track?.artists.map((a, i) => (
                           <span key={a.id}>

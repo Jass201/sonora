@@ -45,14 +45,14 @@ export async function moodTracks(mood: Mood, limit = 40): Promise<Track[]> {
 export function DiscoverPage() {
   return (
     <div className="px-4 pt-20 md:px-8">
-      <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Discover</h1>
+      <h1 className="font-display text-4xl font-semibold md:text-5xl">Discover</h1>
       <p className="mt-1 text-sm text-muted">Pick a mood. Sonora builds a fresh mix from the Spotify catalogue each time.</p>
       <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }} className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {MOODS.map((m) => (
           <motion.div key={m.id} variants={{ hidden: { opacity: 0, y: 16, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1 } }}>
-            <Link to={`/discover/${m.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl p-5 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.6)]" style={{ background: m.gradient }}>
+            <Link to={`/discover/${m.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[6px] p-5 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.6)]" style={{ background: m.gradient }}>
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.25),transparent_60%)] opacity-60 transition-opacity group-hover:opacity-100" />
-              <h2 className="relative text-2xl font-extrabold text-white">{m.name}</h2>
+              <h2 className="relative font-display text-3xl font-semibold italic text-white">{m.name}</h2>
               <p className="relative mt-1 max-w-[80%] text-xs text-white/75">{m.description}</p>
               <m.icon className="absolute -bottom-4 -right-4 h-28 w-28 rotate-12 text-white/20 transition-transform duration-700 group-hover:-rotate-6 group-hover:scale-110" strokeWidth={1.5} />
             </Link>
@@ -77,7 +77,7 @@ export function MoodPage() {
   }
   return (
     <div>
-      <DetailHeader kind="Mood mix" title={mood.name} description={mood.description} gradient={`${mood.gradient.replace('135deg', '180deg')}`} icon={<mood.icon className="h-24 w-24 text-white/90" strokeWidth={1.25} />} meta={<span>{list.length ? `${list.length} songs · refreshed just now` : 'Building your mix…'}</span>} />
+      <DetailHeader kind="Mood mix" contextPath={path} title={mood.name} description={mood.description} gradient={`${mood.gradient.replace('135deg', '180deg')}`} icon={<mood.icon className="h-24 w-24 text-white/90" strokeWidth={1.25} />} meta={<span>{list.length ? `${list.length} songs · refreshed just now` : 'Building your mix…'}</span>} />
       <ActionRow onPlay={() => play()} onShuffle={() => play(Math.floor(Math.random() * list.length), true)} contextPath={path} disabled={!list.length}>
         <IconButton label="Refresh mix" onClick={() => setNonce((n) => n + 1)}>
           <RefreshCw className="h-5 w-5" />

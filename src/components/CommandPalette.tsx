@@ -134,7 +134,7 @@ export function CommandPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-            className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-surface/95 shadow-[var(--shadow)] backdrop-blur-2xl"
+            className="relative w-full max-w-xl overflow-hidden rounded-[8px] border border-line bg-surface/95 shadow-[var(--shadow)] backdrop-blur-2xl"
           >
             <div className="flex items-center gap-3 border-b border-line px-5">
               {loading ? <Loader2 className="h-5 w-5 animate-spin text-muted" /> : <Search className="h-5 w-5 text-muted" />}

@@ -61,7 +61,7 @@ export function StatsPage() {
 
   return (
     <div className="px-4 pt-20 md:px-8">
-      <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Listening stats</h1>
+      <h1 className="font-display text-4xl font-semibold md:text-5xl">Listening stats</h1>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
         <Badge tone="spotify">Spotify</Badge> data comes from your Spotify account. <Badge tone="local">Estimated</Badge> data is recorded locally in this browser while you listen in Sonora.
       </p>
@@ -73,7 +73,7 @@ export function StatsPage() {
         <StatCard icon={<Users />} label="Top artist" value={artists.data?.items[0]?.name ?? '—'} tone="spotify" />
       </div>
 
-      <section className="mt-8 rounded-3xl border border-line bg-surface/50 p-5">
+      <section className="mt-8 rounded-[8px] border border-line bg-surface/50 p-5">
         <div className="mb-4 flex items-center gap-2">
           <h2 className="text-lg font-bold">Weekly overview</h2>
           <Badge tone="local">Estimated</Badge>
@@ -126,7 +126,7 @@ export function StatsPage() {
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
-        <section className="rounded-3xl border border-line bg-surface/50 p-5">
+        <section className="rounded-[8px] border border-line bg-surface/50 p-5">
           <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">Favourite genres <Badge tone="spotify">Spotify</Badge></h2>
           <p className="mb-4 text-xs text-muted">Derived from genres Spotify assigns to your top artists.</p>
           {genres.length === 0 ? (
@@ -144,7 +144,7 @@ export function StatsPage() {
             </div>
           )}
         </section>
-        <section className="rounded-3xl border border-line bg-surface/50 p-5">
+        <section className="rounded-[8px] border border-line bg-surface/50 p-5">
           <h2 className="mb-1 flex items-center gap-2 text-lg font-bold"><Sparkles className="h-4 w-4 text-accent" /> Recently discovered <Badge tone="local">Estimated</Badge></h2>
           <p className="mb-4 text-xs text-muted">Artists you first played in Sonora in the last 14 days.</p>
           {discovered.length === 0 ? (
@@ -169,7 +169,7 @@ export function StatsPage() {
 
 function StatCard({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: 'local' | 'spotify' }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface/50 p-4">
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[6px] border border-line bg-surface/50 p-4">
       <div className="flex items-center justify-between text-muted [&>svg]:h-4 [&>svg]:w-4">
         {icon}
         <Badge tone={tone}>{tone === 'local' ? 'Est.' : 'Spotify'}</Badge>

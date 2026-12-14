@@ -1,19 +1,19 @@
-import { NavLink, useLocation } from 'react-router'
-import { AnimatePresence, motion } from 'framer-motion'
-import { BarChart3, Compass, Heart, History, House, Library, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, WandSparkles } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router'
+import { motion } from 'framer-motion'
+import { BarChart3, ChevronDown, Compass, Heart, History, House, Library, LogOut, Plus, Search, Settings, User as UserIcon, WandSparkles } from 'lucide-react'
 import { useSettings, type NavKey } from '@/store/settings'
 import { useUI } from '@/store/ui'
-import { usePlayer } from '@/store/player'
-import { useQuery } from '@/hooks/useQuery'
-import { getAllMyPlaylists } from '@/lib/spotify/api'
+import { useAuth } from '@/store/auth'
 import { cn, pickImage } from '@/lib/utils'
-import { Artwork, EqualizerIcon, Skeleton } from '../ui/primitives'
+import { Artwork } from '../ui/primitives'
+import { Menu } from '../ui/overlays'
 
-export const NAV: { key: NavKey; to: string; label: string; icon: typeof House }[] = [
-  { key: 'home', to: '/', label: 'Home', icon: House },
-  { key: 'search', to: '/search', label: 'Search', icon: Search },
-  { key: 'discover', to: '/discover', label: 'Discover', icon: Compass },
-  { key: 'library', to: '/library', label: 'Your Library', icon: Library },
+export const NAV: { key: NavKey; to: string; label: string; icon: typeof House; primary?: boolean }[] = [
+  { key: 'home', to: '/', label: 'Listen', icon: House, primary: true },
+  { key: 'discover', to: '/discover', label: 'Discover', icon: Compass, primary: true },
+  { key: 'library', to: '/library', label: 'Library', icon: Library, primary: true },
+  { key: 'search', to: '/search', label: 'Search', icon: Search, primary: true },
   { key: 'recent', to: '/recent', label: 'Recently Played', icon: History },
   { key: 'liked', to: '/liked', label: 'Liked Songs', icon: Heart },
   { key: 'stats', to: '/stats', label: 'Listening Stats', icon: BarChart3 },
@@ -22,140 +22,111 @@ export const NAV: { key: NavKey; to: string; label: string; icon: typeof House }
 
 export function Logo({ collapsed }: { collapsed?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 px-2">
-      <svg viewBox="0 0 64 64" className="h-8 w-8 shrink-0" aria-hidden>
-        <defs>
-          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--accent)" />
-            <stop offset="1" stopColor="var(--dyn-2)" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#lg)" opacity="0.18" />
-        <g fill="url(#lg)">
-          <rect x="14" y="26" width="6" height="12" rx="3" />
-          <rect x="24" y="18" width="6" height="28" rx="3" />
-          <rect x="34" y="12" width="6" height="40" rx="3" />
-          <rect x="44" y="22" width="6" height="20" rx="3" />
-        </g>
-      </svg>
-      <AnimatePresence>
-        {!collapsed && (
-          <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} className="text-lg font-extrabold tracking-[0.18em]">
-            SONORA
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </div>
+    <span className="flex items-center gap-2">
+      <span className="relative block h-7 w-7 shrink-0" aria-hidden>
+        <span className="vinyl absolute inset-0" style={{ ['--label' as string]: 'var(--accent)' }} />
+      </span>
+      {!collapsed && <span className="font-display text-[22px] font-semibold italic leading-none tracking-tight">Sonora</span>}
+    </span>
   )
 }
 
-export function Sidebar() {
-  const collapsed = useSettings((s) => s.sidebarCollapsed)
-  const items = useSettings((s) => s.sidebarItems)
-  const showPlaylists = useSettings((s) => s.showSidebarPlaylists)
-  const set = useSettings((s) => s.set)
-  const openCreate = useUI((s) => s.openCreatePlaylist)
-  const location = useLocation()
-  const ctxPath = usePlayer((s) => s.context?.path)
-  const isPlaying = usePlayer((s) => s.isPlaying)
-  const playlists = useQuery(showPlaylists ? getAllMyPlaylists : null, [showPlaylists])
+const isActive = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
 
-  const activeKey = NAV.filter((n) => (n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to))).at(-1)?.key
+/** Desktop navigation across the top of the page. */
+export function TopNav({ scrolled }: { scrolled: boolean }) {
+  const items = useSettings((s) => s.sidebarItems)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const setPalette = useUI((s) => s.setPalette)
+  const openCreate = useUI((s) => s.openCreatePlaylist)
+  const user = useAuth((s) => s.user)
+  const logout = useAuth((s) => s.logout)
+  const [more, setMore] = useState<{ x: number; y: number } | null>(null)
+  const [account, setAccount] = useState<{ x: number; y: number } | null>(null)
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+  const primary = NAV.filter((n) => n.primary && items[n.key])
+  const secondary = NAV.filter((n) => !n.primary && items[n.key])
+  const secondaryActive = secondary.find((n) => isActive(location.pathname, n.to))
 
   return (
-    <motion.nav
-      aria-label="Main"
-      animate={{ width: collapsed ? 76 : 264 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-      className="hidden shrink-0 flex-col gap-2 overflow-hidden py-3 pl-3 md:flex"
-    >
-      <div className="glass flex flex-col rounded-2xl p-2">
-        <div className="flex h-12 items-center justify-between">
-          <Logo collapsed={collapsed} />
-          {!collapsed && (
-            <button onClick={() => set({ sidebarCollapsed: true })} aria-label="Collapse sidebar" className="rounded-lg p-2 text-muted hover:bg-hover hover:text-fg">
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-        {collapsed && (
-          <button onClick={() => set({ sidebarCollapsed: false })} aria-label="Expand sidebar" className="mx-auto mb-1 rounded-lg p-2 text-muted hover:bg-hover hover:text-fg">
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
-        )}
-        <ul className="mt-1 space-y-0.5">
-          {NAV.filter((n) => items[n.key]).map((n) => {
-            const active = activeKey === n.key
+    <header className={cn('absolute inset-x-0 top-0 z-30 transition-[background,border-color,backdrop-filter] duration-300', scrolled ? 'glass !border-x-0 !border-t-0' : 'border-b border-transparent')}>
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 md:px-8">
+        <NavLink to="/" aria-label="Sonora home" className="shrink-0">
+          <Logo />
+        </NavLink>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {primary.map((n) => {
+            const active = isActive(location.pathname, n.to)
             return (
-              <li key={n.key}>
-                <NavLink to={n.to} title={collapsed ? n.label : undefined} className={cn('relative flex h-10 items-center gap-3.5 rounded-xl px-3 text-sm font-medium transition-colors', active ? 'text-fg' : 'text-muted hover:text-fg')}>
-                  {active && <motion.span layoutId="nav-indicator" className="absolute inset-0 rounded-xl bg-hover" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                  {active && <motion.span layoutId="nav-bar" className="absolute left-0 top-2 h-6 w-[3px] rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                  <n.icon className={cn('relative h-[18px] w-[18px] shrink-0', active && 'text-accent')} strokeWidth={active ? 2.4 : 2} />
-                  {!collapsed && <span className="relative truncate">{n.label}</span>}
-                </NavLink>
-              </li>
+              <NavLink key={n.key} to={n.to} className={cn('relative px-3 py-2 text-sm font-medium transition-colors', active ? 'text-fg' : 'text-muted hover:text-fg')}>
+                {n.label}
+                {active && <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+              </NavLink>
             )
           })}
-        </ul>
-      </div>
-
-      <div className="glass flex min-h-0 flex-1 flex-col rounded-2xl p-2">
-        <div className={cn('flex items-center px-2 py-2', collapsed ? 'justify-center' : 'justify-between')}>
-          {!collapsed && <span className="text-xs font-semibold uppercase tracking-wider text-subtle">Playlists</span>}
-          <button onClick={() => openCreate()} aria-label="Create playlist" title="Create playlist" className="flex items-center gap-1.5 rounded-full bg-surface-3/70 p-1.5 text-muted transition-colors hover:bg-accent hover:text-white">
+          {secondary.length > 0 && (
+            <button
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                setMore({ x: r.left, y: r.bottom + 6 })
+              }}
+              className={cn('relative flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors', secondaryActive ? 'text-fg' : 'text-muted hover:text-fg')}
+              aria-haspopup="menu"
+            >
+              {secondaryActive?.label ?? 'More'} <ChevronDown className="h-3.5 w-3.5" />
+              {secondaryActive && <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            </button>
+          )}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <button onClick={() => setPalette(true)} className="group flex h-9 items-center gap-2.5 rounded-full border border-line px-3.5 text-sm text-subtle transition-colors hover:border-line-strong hover:text-fg" aria-label="Open search (Ctrl+K)">
+            <Search className="h-4 w-4" />
+            <span className="hidden lg:inline">Find music</span>
+            <kbd className="hidden rounded border border-line px-1.5 text-[10px] font-medium sm:block">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+          </button>
+          <button onClick={() => openCreate()} aria-label="Create playlist" title="Create playlist" className="hidden h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-accent md:flex">
             <Plus className="h-4 w-4" />
           </button>
+          <button
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              setAccount({ x: r.right - 220, y: r.bottom + 6 })
+            }}
+            aria-label="Account menu"
+            className="shrink-0 rounded-full p-0.5 ring-1 ring-line transition hover:ring-line-strong"
+          >
+            <Artwork src={pickImage(user?.images, 64)} alt={user?.display_name ?? 'Account'} className="h-8 w-8" rounded="rounded-full" />
+          </button>
         </div>
-        {showPlaylists && (
-          <div className="scroll-thin min-h-0 flex-1 space-y-0.5 overflow-y-auto">
-            {playlists.loading &&
-              Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className="flex items-center gap-3 p-2">
-                  <Skeleton className="h-10 w-10 shrink-0" />
-                  {!collapsed && <Skeleton className="h-3 flex-1" />}
-                </div>
-              ))}
-            {playlists.error && !collapsed && <p className="px-2 text-xs text-muted">Couldn't load playlists.</p>}
-            {playlists.data?.map((p) => {
-              const path = `/playlist/${p.id}`
-              const active = location.pathname === path
-              return (
-                <NavLink key={p.id} to={path} title={p.name} className={cn('group flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-hover', active && 'bg-hover')}>
-                  <Artwork src={pickImage(p.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-lg" />
-                  {!collapsed && (
-                    <div className="min-w-0 flex-1">
-                      <p className={cn('truncate text-sm', active || ctxPath === path ? 'font-semibold text-accent' : 'text-fg/90')}>{p.name}</p>
-                      <p className="truncate text-xs text-subtle">{p.owner.display_name}</p>
-                    </div>
-                  )}
-                  {!collapsed && ctxPath === path && <EqualizerIcon playing={isPlaying} className="mr-1" />}
-                </NavLink>
-              )
-            })}
-          </div>
-        )}
-        <NavLink to="/settings" className={({ isActive }) => cn('mt-1 flex h-10 items-center gap-3.5 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-hover', isActive ? 'text-fg' : 'text-muted hover:text-fg', !showPlaylists && 'mt-auto')}>
-          <Settings className="h-[18px] w-[18px] shrink-0" />
-          {!collapsed && 'Settings'}
-        </NavLink>
       </div>
-    </motion.nav>
+      <Menu anchor={more} onClose={() => setMore(null)} items={secondary.map((n) => ({ label: n.label, icon: <n.icon />, onSelect: () => navigate(n.to) }))} />
+      <Menu
+        anchor={account}
+        onClose={() => setAccount(null)}
+        items={[
+          { label: user?.display_name ?? 'Profile', icon: <UserIcon />, onSelect: () => window.open(`https://open.spotify.com/user/${user?.id}`, '_blank', 'noopener'), disabled: !user },
+          { label: 'Settings', icon: <Settings />, onSelect: () => navigate('/settings') },
+          { label: 'Log out', icon: <LogOut />, danger: true, onSelect: logout },
+        ]}
+      />
+    </header>
   )
 }
 
 export function MobileNav() {
   const location = useLocation()
-  const items = NAV.filter((n) => ['home', 'search', 'discover', 'library'].includes(n.key))
+  const items = NAV.filter((n) => n.primary)
   return (
-    <nav aria-label="Main" className="glass mx-2 mb-[max(env(safe-area-inset-bottom),8px)] grid grid-cols-5 rounded-2xl md:hidden">
+    <nav aria-label="Main" className="glass mx-3 mb-[max(env(safe-area-inset-bottom),10px)] grid grid-cols-5 rounded-full md:hidden">
       {[...items, { key: 'settings', to: '/settings', label: 'Settings', icon: Settings }].map((n) => {
-        const active = n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to)
+        const active = isActive(location.pathname, n.to)
         return (
-          <NavLink key={n.key} to={n.to} className={cn('relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium', active ? 'text-fg' : 'text-muted')}>
-            {active && <motion.span layoutId="mnav" className="absolute top-1 h-1 w-6 rounded-full bg-accent" />}
+          <NavLink key={n.key} to={n.to} className={cn('relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium', active ? 'text-fg' : 'text-muted')}>
             <n.icon className={cn('h-5 w-5', active && 'text-accent')} />
-            {n.label === 'Your Library' ? 'Library' : n.label}
+            {n.label}
+            {active && <motion.span layoutId="mnav" className="absolute bottom-1 h-1 w-1 rounded-full bg-accent" />}
           </NavLink>
         )
       })}

@@ -18,7 +18,7 @@ export function Modal({ open, onClose, title, children, className }: { open: boo
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className={cn('relative w-full max-w-md rounded-t-3xl border border-line bg-surface p-6 shadow-[var(--shadow)] sm:rounded-3xl', className)}
+            className={cn('relative w-full max-w-md rounded-t-[10px] border border-line bg-surface p-6 shadow-[var(--shadow)] sm:rounded-[10px]', className)}
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold">{title}</h2>
@@ -86,7 +86,7 @@ export function Menu({ anchor, items, onClose }: { anchor: { x: number; y: numbe
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.14 }}
           style={{ left: pos?.x ?? anchor.x, top: pos?.y ?? anchor.y }}
-          className="panel fixed z-[90] min-w-[220px] rounded-2xl p-1.5 shadow-[var(--shadow)]"
+          className="panel fixed z-[90] min-w-[220px] rounded-[6px] p-1.5 shadow-[var(--shadow)]"
         >
           {items.map((it) => (
             <button

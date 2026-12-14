@@ -8,12 +8,12 @@ export type LandingPage = '/' | '/search' | '/library' | '/discover' | '/liked' 
 export type NavKey = 'home' | 'search' | 'discover' | 'library' | 'recent' | 'liked' | 'stats' | 'smart'
 
 export const ACCENTS = [
-  { name: 'Violet', value: '#8b5cf6' },
-  { name: 'Rose', value: '#f43f5e' },
-  { name: 'Emerald', value: '#10b981' },
-  { name: 'Sky', value: '#0ea5e9' },
-  { name: 'Amber', value: '#f59e0b' },
-  { name: 'Fuchsia', value: '#d946ef' },
+  { name: 'Tangerine', value: '#ff7a45' },
+  { name: 'Brass', value: '#d6a24a' },
+  { name: 'Oxblood', value: '#c2413b' },
+  { name: 'Olive', value: '#8f9a4a' },
+  { name: 'Teal', value: '#3aa39a' },
+  { name: 'Lilac', value: '#a78bd4' },
 ]
 
 interface SettingsState {
@@ -40,7 +40,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       theme: 'dark',
-      accent: '#8b5cf6',
+      accent: '#ff7a45',
       dynamicBackground: true,
       playerStyle: 'expanded',
       sidebarCollapsed: false,
@@ -62,6 +62,15 @@ export const useSettings = create<SettingsState>()(
       removeSearch: (q) => set((s) => ({ searchHistory: s.searchHistory.filter((x) => x !== q) })),
       clearSearchHistory: () => set({ searchHistory: [] }),
     }),
-    { name: 'sonora.settings.v1', version: 1 },
+    {
+      name: 'sonora.settings.v1',
+      version: 2,
+      // v2 (editorial redesign): move users still on the old default violet to the new default accent
+      migrate: (state, version) => {
+        const s = state as { accent?: string }
+        if (version < 2 && s.accent === '#8b5cf6') s.accent = '#ff7a45'
+        return s as never
+      },
+    },
   ),
 )

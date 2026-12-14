@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/fraunces/wght-italic.css';
 
 /* Registered so the dynamic artwork colours can animate smoothly */
 @property --dyn-1 { syntax: '<color>'; inherits: true; initial-value: #8b5cf6; }
@@ -9,40 +11,42 @@
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #09090b;
-  --surface: #111113;
-  --surface-2: #19191c;
-  --surface-3: #232327;
-  --fg: #fafafa;
-  --muted: #a1a1aa;
-  --subtle: #6b6b74;
-  --line: rgb(255 255 255 / 0.07);
-  --line-strong: rgb(255 255 255 / 0.14);
-  --glass: rgb(17 17 20 / 0.72);
-  --panel: rgb(20 20 23 / 0.97);
-  --hover: rgb(255 255 255 / 0.06);
-  --shadow: 0 20px 60px -20px rgb(0 0 0 / 0.7);
-  --accent: #8b5cf6;
-  --ambient-strength: 0.32;
+  /* Warm, record-sleeve darks */
+  --bg: #12100e;
+  --surface: #1a1714;
+  --surface-2: #221e1a;
+  --surface-3: #2d2823;
+  --fg: #f3ece1;
+  --muted: #b2a797;
+  --subtle: #7d7368;
+  --line: rgb(243 236 225 / 0.08);
+  --line-strong: rgb(243 236 225 / 0.16);
+  --glass: rgb(26 23 20 / 0.82);
+  --panel: rgb(26 23 20 / 0.97);
+  --hover: rgb(243 236 225 / 0.06);
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
+  --accent: #ff7a45;
+  --ambient-strength: 0.22;
   transition: --dyn-1 1.4s ease, --dyn-2 1.4s ease, --dyn-dark 1.4s ease;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f6f7;
-  --surface: #ffffff;
-  --surface-2: #efeff1;
-  --surface-3: #e4e4e7;
-  --fg: #0b0b0d;
-  --muted: #52525b;
-  --subtle: #8a8a93;
-  --line: rgb(0 0 0 / 0.07);
-  --line-strong: rgb(0 0 0 / 0.14);
-  --glass: rgb(255 255 255 / 0.78);
-  --panel: rgb(255 255 255 / 0.96);
-  --hover: rgb(0 0 0 / 0.045);
-  --shadow: 0 20px 50px -24px rgb(0 0 0 / 0.25);
-  --ambient-strength: 0.18;
+  /* Paper and ink */
+  --bg: #f4efe6;
+  --surface: #fbf8f2;
+  --surface-2: #ebe4d8;
+  --surface-3: #ddd4c5;
+  --fg: #1c1813;
+  --muted: #5e554a;
+  --subtle: #8c8275;
+  --line: rgb(28 24 19 / 0.1);
+  --line-strong: rgb(28 24 19 / 0.2);
+  --glass: rgb(251 248 242 / 0.86);
+  --panel: rgb(251 248 242 / 0.98);
+  --hover: rgb(28 24 19 / 0.05);
+  --shadow: 0 24px 50px -26px rgb(60 40 20 / 0.35);
+  --ambient-strength: 0.14;
 }
 
 @theme inline {
@@ -60,6 +64,7 @@
   --color-dyn: var(--dyn-1);
   --color-dyn-2: var(--dyn-2);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
 }
 
 html,
@@ -103,9 +108,66 @@ body {
     border: 1px solid var(--line);
   }
   .ambient {
+    background: radial-gradient(1000px 520px at 50% -18%, color-mix(in srgb, var(--dyn-1) calc(var(--ambient-strength) * 100%), transparent), transparent 70%);
+  }
+  .grain::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+  .rule-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .rule-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+    transform: translateY(-0.3em);
+  }
+  /* A vinyl record: grooves + label in the artwork's colour */
+  .vinyl {
+    border-radius: 9999px;
     background:
-      radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--dyn-1) calc(var(--ambient-strength) * 100%), transparent), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--dyn-2) calc(var(--ambient-strength) * 70%), transparent), transparent 60%);
+      radial-gradient(circle, var(--label, var(--accent)) 0 17%, #0b0a09 17.5% 19%, transparent 19.5%),
+      repeating-radial-gradient(circle, #171513 0 1.5px, #26221e 2px 3px),
+      #111;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 0 0 6px #0e0d0c, 0 18px 40px -16px rgb(0 0 0 / 0.8);
+  }
+  .vinyl::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(from 40deg, transparent 0 10%, rgb(255 255 255 / 0.16) 16%, transparent 23% 60%, rgb(255 255 255 / 0.12) 66%, transparent 73%);
+  }
+  .vinyl::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3%;
+    height: 3%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: var(--bg);
+  }
+  .spin {
+    animation: spin 2.4s linear infinite;
+  }
+  .spin-paused {
+    animation-play-state: paused;
   }
   .text-balance {
     text-wrap: balance;
@@ -130,6 +192,9 @@ body {
   }
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -155,5 +220,5 @@ body {
   transition-duration: 0.001ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar, .shimmer { animation: none; }
+  .eq-bar, .shimmer, .spin { animation: none; }
 }

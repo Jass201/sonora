@@ -28,7 +28,7 @@ export function SidePanel() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-          className="panel fixed inset-x-2 bottom-[148px] top-2 z-40 flex flex-col overflow-hidden rounded-3xl shadow-[var(--shadow)] md:inset-x-auto md:bottom-[104px] md:right-3 md:top-3 md:w-[380px]"
+          className="panel fixed inset-x-2 bottom-[148px] top-2 z-40 flex flex-col overflow-hidden rounded-[8px] shadow-[var(--shadow)] md:inset-x-auto md:bottom-[104px] md:right-4 md:top-[76px] md:w-[380px]"
           aria-label={panel === 'queue' ? 'Queue' : panel === 'lyrics' ? 'Lyrics' : 'Devices'}
         >
           <div className="flex items-center justify-between px-5 pb-2 pt-4">
@@ -302,7 +302,7 @@ export function DevicesView() {
       <button
         disabled={sdkStatus !== 'ready'}
         onClick={() => void selectDevice(null)}
-        className={cn('flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors', !remote ? 'border-accent/40 bg-accent/10' : 'border-line hover:bg-hover', sdkStatus !== 'ready' && 'opacity-70')}
+        className={cn('flex w-full items-center gap-3 rounded-[6px] border p-3 text-left transition-colors', !remote ? 'border-accent/40 bg-accent/10' : 'border-line hover:bg-hover', sdkStatus !== 'ready' && 'opacity-70')}
       >
         <Laptop className={cn('h-5 w-5', !remote ? 'text-accent' : 'text-muted')} />
         <div className="min-w-0 flex-1">
@@ -323,7 +323,7 @@ export function DevicesView() {
         </div>
         {error && <ErrorState compact message={error} onRetry={() => setNonce((n) => n + 1)} />}
         {!devices && !error && <Loader2 className="mx-auto my-6 h-5 w-5 animate-spin text-muted" />}
-        {devices && !others.length && <p className="rounded-2xl bg-surface-2/60 p-4 text-sm text-muted">No other devices found. Open Spotify on your phone, desktop or speaker and it will appear here.</p>}
+        {devices && !others.length && <p className="rounded-[6px] bg-surface-2/60 p-4 text-sm text-muted">No other devices found. Open Spotify on your phone, desktop or speaker and it will appear here.</p>}
         <div className="space-y-1">
           {others.map((d) => {
             const Icon = deviceIcon(d.type)
@@ -333,7 +333,7 @@ export function DevicesView() {
                 key={d.id}
                 disabled={d.is_restricted}
                 onClick={() => void selectDevice({ id: d.id!, name: d.name, type: d.type })}
-                className={cn('flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-hover disabled:opacity-40', selected && 'bg-accent/10')}
+                className={cn('flex w-full items-center gap-3 rounded-[6px] p-3 text-left transition-colors hover:bg-hover disabled:opacity-40', selected && 'bg-accent/10')}
               >
                 <Icon className={cn('h-5 w-5', selected ? 'text-accent' : 'text-muted')} />
                 <div className="min-w-0 flex-1">
@@ -377,7 +377,7 @@ export function SleepTimerModal() {
   return (
     <Modal open={open} onClose={() => setOpen(false)} title="Sleep timer">
       {(endsAt || endOfTrack) && (
-        <div className="mb-4 flex items-center justify-between rounded-2xl bg-accent/10 p-3 text-sm">
+        <div className="mb-4 flex items-center justify-between rounded-[6px] bg-accent/10 p-3 text-sm">
           <span className="flex items-center gap-2">
             <Moon className="h-4 w-4 text-accent" />
             {endOfTrack ? 'Stopping after this track' : `Fading out in ${formatTime(Math.max(0, endsAt! - Date.now()))}`}
@@ -389,11 +389,11 @@ export function SleepTimerModal() {
       )}
       <div className="grid grid-cols-2 gap-2">
         {[15, 30, 45, 60].map((m) => (
-          <button key={m} onClick={() => choose(m)} className="rounded-2xl border border-line bg-surface-2 py-4 text-sm font-semibold transition-all hover:border-accent/40 hover:bg-accent/10 active:scale-95">
+          <button key={m} onClick={() => choose(m)} className="rounded-[6px] border border-line bg-surface-2 py-4 text-sm font-semibold transition-all hover:border-accent/40 hover:bg-accent/10 active:scale-95">
             {m} minutes
           </button>
         ))}
-        <button onClick={() => choose('end')} className="col-span-2 rounded-2xl border border-line bg-surface-2 py-3 text-sm font-semibold transition-all hover:border-accent/40 hover:bg-accent/10">
+        <button onClick={() => choose('end')} className="col-span-2 rounded-[6px] border border-line bg-surface-2 py-3 text-sm font-semibold transition-all hover:border-accent/40 hover:bg-accent/10">
           End of track
         </button>
       </div>

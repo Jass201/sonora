@@ -134,7 +134,7 @@ function AllResults({ q, onTab }: { q: string; onTab: (t: Tab) => void }) {
       <div className="grid gap-6 px-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
           <h2 className="mb-3 text-xl font-bold">Top result</h2>
-          {loading || !best ? <div className="shimmer h-56 rounded-2xl" /> : <TopResult item={best} q={q} tracks={tracks} />}
+          {loading || !best ? <div className="shimmer h-56 rounded-[6px]" /> : <TopResult item={best} q={q} tracks={tracks} />}
         </div>
         <div className="min-w-0">
           <div className="mb-1 flex items-center justify-between">
@@ -178,7 +178,7 @@ function TopResult({ item, q, tracks }: { item: Track | Artist | SimplifiedAlbum
     else void playPlaylist(item)
   }
   return (
-    <Link to={to} className="group relative flex h-56 flex-col justify-end gap-3 rounded-2xl bg-surface-2/70 p-5 transition-colors hover:bg-surface-3">
+    <Link to={to} className="group relative flex h-56 flex-col justify-end gap-3 rounded-[6px] bg-surface-2/70 p-5 transition-colors hover:bg-surface-3">
       <Artwork src={image} alt="" className="h-24 w-24 shadow-xl" rounded={item.type === 'artist' ? 'rounded-full' : 'rounded-xl'} />
       <div>
         <p className="truncate text-3xl font-bold tracking-tight">
@@ -290,7 +290,7 @@ function SearchHome({ onPick }: { onPick: (q: string) => void }) {
         <h2 className="mb-3 text-xl font-bold">Browse by mood</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {MOODS.map((m) => (
-            <Link key={m.id} to={`/discover/${m.id}`} className={cn('group relative h-28 overflow-hidden rounded-2xl p-4 transition-transform hover:scale-[1.02]')} style={{ background: m.gradient }}>
+            <Link key={m.id} to={`/discover/${m.id}`} className={cn('group relative h-28 overflow-hidden rounded-[6px] p-4 transition-transform hover:scale-[1.02]')} style={{ background: m.gradient }}>
               <span className="text-lg font-bold text-white drop-shadow">{m.name}</span>
               <m.icon className="absolute -bottom-2 -right-2 h-20 w-20 rotate-12 text-white/25 transition-transform duration-500 group-hover:rotate-0 group-hover:scale-110" />
             </Link>

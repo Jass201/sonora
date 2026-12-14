@@ -19,7 +19,7 @@ export function useThemeEffects() {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       root.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090B' : '#f7f7f8')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12100e' : '#f4efe6')
     }
     apply()
     if (theme !== 'system') return

@@ -9,13 +9,11 @@ import { artistNames, greeting, pickImage, stripHtml } from '@/lib/utils'
 import { useAuth } from '@/store/auth'
 import { usePlayer } from '@/store/player'
 import { usePalette } from '@/hooks/misc'
-import { MediaCard, PlayFab, Shelf } from '@/components/ui/cards'
+import { MediaCard, Shelf } from '@/components/ui/cards'
 import { Artwork, Badge, ErrorState, Skeleton } from '@/components/ui/primitives'
 import { errorMessage } from '@/lib/spotify/client'
 import { toast } from '@/store/ui'
 
-const stagger = { show: { transition: { staggerChildren: 0.04 } } }
-const fadeUp = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }
 
 export async function playAlbum(album: { id: string; name: string }) {
   try {
@@ -74,27 +72,29 @@ export function HomePage() {
 
   return (
     <div className="px-3 pt-16 md:px-5">
-      <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="px-3 pt-4 text-3xl font-extrabold tracking-tight md:text-4xl">
-        {greeting()}
-        {name ? `, ${name}` : ''}
-      </motion.h1>
+      <header className="px-3 pt-8 md:pt-12">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-muted">
+          {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+        </motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-1 font-display text-5xl font-semibold md:text-7xl" style={{ lineHeight: 1, letterSpacing: '-0.035em' }}>
+          {greeting()},{' '}
+          <span className="italic text-accent">{name ?? 'friend'}.</span>
+        </motion.h1>
+      </header>
 
-      {/* Quick-access grid */}
-      <motion.div variants={stagger} initial="hidden" animate="show" className="mt-5 grid grid-cols-2 gap-2 px-3 lg:grid-cols-4">
-        <motion.div variants={fadeUp}>
-          <QuickTile to="/liked" title="Liked Songs" icon={<Heart className="h-5 w-5 text-white" fill="currentColor" />} />
-        </motion.div>
-        {playlists.loading && Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
-        {playlists.data?.items.slice(0, 7).map((p) => (
-          <motion.div key={p.id} variants={fadeUp}>
-            <QuickTile to={`/playlist/${p.id}`} title={p.name} image={pickImage(p.images, 128)} onPlay={() => void playPlaylist(p)} contextPath={`/playlist/${p.id}`} />
-          </motion.div>
-        ))}
-      </motion.div>
+      <div className="mt-10 grid gap-10 px-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+        {featured ? (
+          <FeaturedSleeve
+            track={featured}
+            onPlay={() => void usePlayer.getState().playTracks(recentTracks.length ? recentTracks : (topTracks.data?.items ?? []), 0, { name: 'Recently played', path: '/recent' })}
+          />
+        ) : (
+          <Skeleton className="h-64 rounded-[6px]" />
+        )}
+        <PlaylistIndex playlists={playlists.data?.items ?? []} loading={playlists.loading} />
+      </div>
 
-      {featured && <FeaturedBanner track={featured} onPlay={() => void usePlayer.getState().playTracks(recentTracks.length ? recentTracks : (topTracks.data?.items ?? []), 0, { name: 'Recently played', path: '/recent' })} />}
-
-      <div className="mt-8">
+      <div className="mt-14">
         {recent.error ? (
           <SectionError title="Recently played" message={recent.error} onRetry={recent.reload} />
         ) : (
@@ -176,52 +176,84 @@ export function HomePage() {
 function SectionError({ title, message, onRetry }: { title: string; message: string; onRetry: () => void }) {
   return (
     <section className="mb-8 px-3">
-      <h2 className="mb-3 text-xl font-bold tracking-tight">{title}</h2>
+      <h2 className="mb-3 font-display text-2xl font-semibold">{title}</h2>
       <ErrorState message={message} onRetry={onRetry} />
     </section>
   )
 }
 
-function QuickTile({ to, title, image, icon, onPlay, contextPath }: { to: string; title: string; image?: string; icon?: React.ReactNode; onPlay?: () => void; contextPath?: string }) {
-  const active = usePlayer((s) => Boolean(contextPath) && s.context?.path === contextPath)
-  const isPlaying = usePlayer((s) => s.isPlaying)
+function PlaylistIndex({ playlists, loading }: { playlists: { id: string; name: string; images: { url: string }[] | null; owner: { display_name: string | null } }[]; loading: boolean }) {
+  const ctxPath = usePlayer((s) => s.context?.path)
   return (
-    <Link to={to} className="group relative flex h-14 items-center gap-3 overflow-hidden rounded-xl bg-surface-2/70 pr-3 transition-all duration-300 hover:bg-surface-3">
-      {icon ? <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-400">{icon}</div> : <Artwork src={image} alt="" className="h-14 w-14 shrink-0" rounded="rounded-none" />}
-      <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold">{title}</span>
-      {onPlay && <PlayFab className="hidden h-9 w-9 opacity-0 shadow-md transition-opacity group-hover:opacity-100 md:flex" playing={active && isPlaying} onClick={() => (active ? void usePlayer.getState().togglePlay() : onPlay())} />}
-    </Link>
+    <section aria-label="Your playlists">
+      <div className="rule-heading mb-2">
+        <h2 className="font-display text-xl font-semibold">Your playlists</h2>
+        <Link to="/library" className="order-last text-xs font-semibold text-muted hover:text-accent">
+          All →
+        </Link>
+      </div>
+      <ol>
+        <li>
+          <Link to="/liked" className="group flex items-center gap-4 border-b border-line py-2.5">
+            <span className="w-6 font-display text-sm italic text-subtle">00</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-[3px] bg-accent text-white">
+              <Heart className="h-4 w-4" fill="currentColor" />
+            </span>
+            <span className="flex-1 truncate font-display text-[17px] font-semibold transition-colors group-hover:text-accent">Liked Songs</span>
+          </Link>
+        </li>
+        {loading && Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-2 h-10" />)}
+        {playlists.slice(0, 6).map((p, i) => (
+          <motion.li key={p.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
+            <Link to={`/playlist/${p.id}`} className="group flex items-center gap-4 border-b border-line py-2.5">
+              <span className="w-6 font-display text-sm italic text-subtle">{String(i + 1).padStart(2, '0')}</span>
+              <Artwork src={pickImage(p.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-[3px]" />
+              <span className={`flex-1 truncate font-display text-[17px] font-semibold transition-colors group-hover:text-accent ${ctxPath === `/playlist/${p.id}` ? 'text-accent' : ''}`}>{p.name}</span>
+              <button
+                aria-label={`Play ${p.name}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  void playPlaylist(p)
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-muted opacity-0 transition-all hover:border-accent hover:text-accent group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <Play className="ml-0.5 h-3.5 w-3.5" fill="currentColor" />
+              </button>
+            </Link>
+          </motion.li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
-function FeaturedBanner({ track, onPlay }: { track: Track; onPlay: () => void }) {
+function FeaturedSleeve({ track, onPlay }: { track: Track; onPlay: () => void }) {
   const art = pickImage(track.album.images, 640)
   const palette = usePalette(art)
+  const playingHere = usePlayer((s) => s.context?.path === '/recent')
+  const isPlaying = usePlayer((s) => s.isPlaying)
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mx-3 mt-8">
-      <Link to={`/album/${track.album.id}`} className="group relative flex min-h-[220px] items-end overflow-hidden rounded-3xl p-6 md:p-8" style={{ background: `linear-gradient(120deg, ${palette.dark}, ${palette.primary})` }}>
-        {art && <img src={art} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl transition-transform duration-[1.5s] group-hover:scale-125" aria-hidden />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        <motion.div whileHover={{ rotate: -2, scale: 1.03 }} className="absolute right-6 top-1/2 hidden -translate-y-1/2 md:block">
-          <Artwork src={art} alt="" priority className="h-44 w-44 shadow-[0_30px_70px_-15px_rgb(0_0_0/0.8)] lg:h-52 lg:w-52" rounded="rounded-2xl" />
-        </motion.div>
-        <div className="relative max-w-xl text-white">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Jump back in</p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl">{track.album.name}</h2>
-          <p className="mt-1 text-sm text-white/75">
-            {artistNames(track.album.artists)} · last played “{track.name}”
-          </p>
-          <button
-            onClick={(e) => {
-              e.preventDefault()
-              onPlay()
-            }}
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-black transition-transform hover:scale-105 active:scale-95"
-          >
-            <Play className="h-4 w-4" fill="currentColor" /> Resume listening
-          </button>
-        </div>
+    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="relative flex flex-col gap-8 sm:flex-row sm:items-center">
+      <Link to={`/album/${track.album.id}`} className="group relative block w-56 shrink-0 self-center sm:mr-28 sm:w-64 sm:self-auto">
+        <div
+          className={`vinyl absolute inset-y-[4%] left-0 aspect-square translate-x-[42%] transition-transform duration-700 group-hover:translate-x-[54%] ${playingHere && isPlaying ? 'spin' : ''}`}
+          style={{ ['--label' as string]: palette.primary }}
+          aria-hidden
+        />
+        <Artwork src={art} alt={track.album.name} priority className="relative aspect-square w-full shadow-[0_30px_60px_-24px_rgb(0_0_0/0.85)]" rounded="rounded-[4px]" />
       </Link>
-    </motion.div>
+      <div className="min-w-0 text-center sm:text-left">
+        <p className="text-sm font-medium text-accent">Jump back in</p>
+        <h2 className="mt-1 font-display text-4xl font-semibold md:text-5xl" style={{ lineHeight: 1.02, letterSpacing: '-0.03em' }}>
+          {track.album.name}
+        </h2>
+        <p className="mt-2 text-muted">
+          {artistNames(track.album.artists)} · <span className="font-display italic">last played “{track.name}”</span>
+        </p>
+        <button onClick={onPlay} className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_var(--accent)] transition-transform hover:scale-[1.03] active:scale-95">
+          <Play className="h-4 w-4" fill="currentColor" /> Resume listening
+        </button>
+      </div>
+    </motion.section>
   )
 }

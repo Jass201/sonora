@@ -57,7 +57,7 @@ export function Artwork({
   src,
   alt,
   className,
-  rounded = 'rounded-xl',
+  rounded = 'rounded-[4px]',
   priority,
 }: {
   src?: string
@@ -98,7 +98,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      {icon && <div className="mb-1 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-2 text-muted">{icon}</div>}
+      {icon && <div className="mb-1 flex h-14 w-14 items-center justify-center rounded-[6px] bg-surface-2 text-muted">{icon}</div>}
       <h3 className="text-lg font-semibold">{title}</h3>
       {description && <p className="max-w-md text-sm text-muted text-balance">{description}</p>}
       {action}
@@ -108,7 +108,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
 
 export function ErrorState({ message, onRetry, compact }: { message: string; onRetry?: () => void; compact?: boolean }) {
   return (
-    <div className={cn('flex items-start gap-3 rounded-2xl border border-red-500/15 bg-red-500/[0.06] text-sm', compact ? 'p-3' : 'p-5')} role="alert">
+    <div className={cn('flex items-start gap-3 rounded-[6px] border border-red-500/15 bg-red-500/[0.06] text-sm', compact ? 'p-3' : 'p-5')} role="alert">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
       <div className="flex-1">
         <p className="text-fg/90">{message}</p>

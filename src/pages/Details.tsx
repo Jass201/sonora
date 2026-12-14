@@ -59,6 +59,7 @@ export function PlaylistPage() {
         loading={meta.loading}
         image={pickImage(p?.images, 640)}
         kind={p?.public === false ? 'Private playlist' : 'Playlist'}
+        contextPath={`/playlist/${id}`}
         title={p?.name ?? ''}
         description={stripHtml(p?.description)}
         meta={p && <><span className="font-semibold">{p.owner.display_name}</span><Dot />{api.playlistTotal(p)} songs{tracks.length > 0 && <><Dot /><span className="text-fg/60">{formatDuration(totalMs)}{items.hasMore ? '+' : ''}</span></>}</>}
@@ -180,6 +181,7 @@ export function AlbumPage() {
         loading={q.loading}
         image={pickImage(a?.images, 640)}
         kind={a?.album_type ?? 'Album'}
+        contextPath={`/album/${id}`}
         title={a?.name ?? ''}
         meta={a && <>{a.artists.map((ar, i) => <span key={ar.id}>{i > 0 && ', '}<Link to={`/artist/${ar.id}`} className="font-semibold hover:underline">{ar.name}</Link></span>)}<Dot />{a.release_date?.slice(0, 4)}<Dot />{tracks.length} songs<Dot /><span className="text-fg/60">{formatDuration(tracks.reduce((s, t) => s + t.duration_ms, 0))}</span></>}
       />

@@ -15,8 +15,8 @@ import { NAV } from '@/components/layout/Sidebar'
 
 function Section({ id, title, children, description }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-20 rounded-3xl border border-line bg-surface/50 p-5 md:p-6">
-      <h2 className="text-lg font-bold">{title}</h2>
+    <section id={id} className="scroll-mt-20 rounded-[6px] border border-line bg-surface/50 p-5 md:p-6">
+      <h2 className="font-display text-xl font-semibold">{title}</h2>
       {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
       <div className="mt-4 divide-y divide-line">{children}</div>
     </section>
@@ -64,7 +64,7 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 pt-20 md:px-8">
-      <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Settings</h1>
+      <h1 className="font-display text-4xl font-semibold md:text-5xl">Settings</h1>
 
       <Section title="Appearance">
         <Row label="Theme">
@@ -94,7 +94,7 @@ export function SettingsPage() {
       <Section title="Navigation">
         <Row label="Default landing page">
           <select value={s.landingPage} onChange={(e) => s.set({ landingPage: e.target.value as LandingPage })} className="h-9 rounded-full border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent" aria-label="Default landing page">
-            <option value="/">Home</option>
+            <option value="/">Listen (home)</option>
             <option value="/search">Search</option>
             <option value="/library">Your Library</option>
             <option value="/discover">Discover</option>
@@ -102,13 +102,7 @@ export function SettingsPage() {
             <option value="/recent">Recently Played</option>
           </select>
         </Row>
-        <Row label="Collapse sidebar">
-          <Toggle checked={s.sidebarCollapsed} onChange={(v) => s.set({ sidebarCollapsed: v })} label="Collapse sidebar" />
-        </Row>
-        <Row label="Show playlists in sidebar">
-          <Toggle checked={s.showSidebarPlaylists} onChange={(v) => s.set({ showSidebarPlaylists: v })} label="Show playlists in sidebar" />
-        </Row>
-        <Row label="Sidebar items" hint="Choose which links appear in the sidebar.">
+        <Row label="Navigation links" hint="Listen, Discover, Library and Search sit in the top bar; the rest are under “More”.">
           <div className="flex max-w-sm flex-wrap justify-end gap-1.5">
             {NAV.map((n) => (
               <button key={n.key} onClick={() => s.toggleNav(n.key)} aria-pressed={s.sidebarItems[n.key]} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', s.sidebarItems[n.key] ? 'border-accent/50 bg-accent/15' : 'border-line text-muted hover:text-fg')}>

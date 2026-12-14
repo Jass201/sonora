@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { Clock3, Disc3, Heart, ListEnd, ListPlus, ListStart, MoreHorizontal, Pause, Play, User } from 'lucide-react'
+import { Disc3, Heart, ListEnd, ListPlus, ListStart, MoreHorizontal, Pause, Play, User } from 'lucide-react'
 import type { Track } from '@/lib/spotify/types'
 import { artistNames, cn, formatTime, pickImage, relativeDate } from '@/lib/utils'
 import { usePlayer } from '@/store/player'
@@ -89,14 +89,12 @@ export function TrackList({ tracks, onPlay, showAlbum = true, showArtwork = true
 
   return (
     <div role="table" aria-label="Tracks" className="text-sm">
-      <div role="row" className={cn(cols, 'relative mb-1 h-9 border-b border-line text-[11px] font-semibold uppercase tracking-wider text-subtle')}>
-        <span className="text-center">#</span>
-        <span>Title</span>
-        {showAlbum && <span className="hidden md:block">Album</span>}
-        {addedAt && <span className="hidden lg:block">Added</span>}
-        <span className="flex w-[104px] justify-end pr-9">
-          <Clock3 className="h-3.5 w-3.5" />
-        </span>
+      <div role="row" className="sr-only">
+        <span role="columnheader">Number</span>
+        <span role="columnheader">Title</span>
+        {showAlbum && <span role="columnheader">Album</span>}
+        {addedAt && <span role="columnheader">Added</span>}
+        <span role="columnheader">Duration</span>
       </div>
       {tracks.map((t, i) => (
         <TrackRow
@@ -118,7 +116,7 @@ export function TrackList({ tracks, onPlay, showAlbum = true, showArtwork = true
       ))}
       {loading &&
         Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className={cn(cols, 'h-14')}>
+          <div key={i} className={cn(cols, 'h-[60px] border-b border-line')}>
             <Skeleton className="mx-auto h-3 w-4" />
             <div className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-md" />
@@ -179,10 +177,10 @@ const TrackRow = memo(function TrackRow({
         onMenu(track, { x: e.clientX, y: e.clientY })
       }}
       style={{ contentVisibility: 'auto', containIntrinsicSize: '56px' }}
-      className={cn(cols, 'group h-14 rounded-xl transition-colors duration-150 hover:bg-hover focus-visible:bg-hover', unplayable && 'opacity-40')}
+      className={cn(cols, 'group h-[60px] border-b border-line transition-colors duration-150 first-of-type:border-t hover:bg-hover focus-visible:bg-hover', active && 'bg-accent/[0.06]', unplayable && 'opacity-40')}
     >
       <div className="relative flex h-full items-center justify-center text-muted tabular-nums">
-        <span className={cn('text-sm group-hover:opacity-0', active && 'text-accent')}>{active ? <EqualizerIcon playing={playing} /> : numbered ? index + 1 : '•'}</span>
+        <span className={cn('font-display text-base italic group-hover:opacity-0', active && 'text-accent')}>{active ? <EqualizerIcon playing={playing} /> : numbered ? String(index + 1).padStart(2, '0') : '·'}</span>
         <button
           aria-label={active && playing ? `Pause ${track.name}` : `Play ${track.name}`}
           onClick={() => (active ? void togglePlay() : !unplayable && onPlay(index))}
@@ -192,9 +190,9 @@ const TrackRow = memo(function TrackRow({
         </button>
       </div>
       <div className="flex min-w-0 items-center gap-3" onClick={(e) => e.detail === 1 && window.matchMedia('(pointer: coarse)').matches && !unplayable && onPlay(index)}>
-        {showArtwork && <Artwork src={pickImage(track.album?.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-md" />}
+        {showArtwork && <Artwork src={pickImage(track.album?.images, 64)} alt="" className="h-10 w-10 shrink-0" rounded="rounded-[3px]" />}
         <div className="min-w-0">
-          <p className={cn('truncate font-medium', active ? 'text-accent' : 'text-fg')}>
+          <p className={cn('truncate font-display text-[15px] font-semibold', active ? 'text-accent' : 'text-fg')}>
             <Highlight text={track.name} query={query} />
           </p>
           <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted">
@@ -213,7 +211,7 @@ const TrackRow = memo(function TrackRow({
         </div>
       </div>
       {showAlbum && (
-        <Link to={`/album/${track.album?.id}`} className="hidden truncate text-muted hover:text-fg hover:underline md:block">
+        <Link to={`/album/${track.album?.id}`} className="hidden truncate font-display italic text-muted hover:text-fg hover:underline md:block">
           <Highlight text={track.album?.name ?? ''} query={query} />
         </Link>
       )}

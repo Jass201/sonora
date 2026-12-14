@@ -76,16 +76,16 @@ export function Slider({
         }
       }}
     >
-      <div className="relative h-1 w-full overflow-hidden rounded-full bg-fg/15 transition-[height] duration-200 group-hover:h-1.5">
+      <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-fg/12 transition-[height] duration-200 group-hover:h-[5px]">
         <div
           ref={drag === null ? fillRef : undefined}
-          className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-fg group-hover:bg-accent"
+          className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-accent"
           style={{ transform: `scaleX(${shown})` }}
         />
       </div>
       <div
         ref={drag === null ? thumbRef : undefined}
-        className={cn('pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-md transition-opacity', drag !== null ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')}
+        className={cn('pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-bg shadow-md transition-opacity', drag !== null ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')}
         style={{ left: `${shown * 100}%` }}
       />
     </div>
@@ -155,7 +155,7 @@ export function PlayPauseButton({ size = 'md', className }: { size?: 'md' | 'lg'
   const buffering = usePlayer((s) => s.buffering)
   const hasTrack = usePlayer((s) => Boolean(s.current))
   const togglePlay = usePlayer((s) => s.togglePlay)
-  const dims = size === 'xl' ? 'h-16 w-16' : size === 'lg' ? 'h-12 w-12' : 'h-9 w-9'
+  const dims = size === 'xl' ? 'h-16 w-16' : size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'
   const icon = size === 'xl' ? 'h-7 w-7' : size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'
   return (
     <motion.button
@@ -166,7 +166,7 @@ export function PlayPauseButton({ size = 'md', className }: { size?: 'md' | 'lg'
       onClick={() => void togglePlay()}
       aria-label={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
       title={isPlaying ? 'Pause' : 'Play'}
-      className={cn('flex items-center justify-center rounded-full bg-fg text-bg shadow-lg disabled:opacity-40', dims, className)}
+      className={cn('flex items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_24px_-8px_var(--accent)] disabled:opacity-40', dims, className)}
     >
       <AnimatePresence mode="wait" initial={false}>
         {buffering && isPlaying ? (

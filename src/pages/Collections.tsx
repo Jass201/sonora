@@ -22,19 +22,19 @@ export function LibraryPage() {
   return (
     <div className="px-4 pt-20 md:px-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Your Library</h1>
+        <h1 className="font-display text-4xl font-semibold md:text-5xl">Your Library</h1>
         <Button variant="secondary" onClick={() => openCreate()}>
           <Plus className="h-4 w-4" /> New playlist
         </Button>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          { to: '/liked', label: 'Liked Songs', icon: Heart, bg: 'from-indigo-500 to-fuchsia-500' },
-          { to: '/recent', label: 'Recently Played', icon: History, bg: 'from-sky-500 to-cyan-400' },
-          { to: '/stats', label: 'Listening Stats', icon: BarChart3, bg: 'from-amber-500 to-orange-500' },
-          { to: '/smart', label: 'Smart Playlists', icon: WandSparkles, bg: 'from-emerald-500 to-teal-500' },
+          { to: '/liked', label: 'Liked Songs', icon: Heart, bg: 'from-[#ff7a45] to-[#7a2e12]' },
+          { to: '/recent', label: 'Recently Played', icon: History, bg: 'from-[#d6a24a] to-[#5a3d12]' },
+          { to: '/stats', label: 'Listening Stats', icon: BarChart3, bg: 'from-[#3aa39a] to-[#123a36]' },
+          { to: '/smart', label: 'Smart Playlists', icon: WandSparkles, bg: 'from-[#a78bd4] to-[#3a2a55]' },
         ].map((t) => (
-          <Link key={t.to} to={t.to} className="group flex items-center gap-3 rounded-2xl bg-surface-2/70 p-2 pr-4 transition-colors hover:bg-surface-3">
+          <Link key={t.to} to={t.to} className="group flex items-center gap-3 rounded-[6px] bg-surface-2/70 p-2 pr-4 transition-colors hover:bg-surface-3">
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${t.bg} text-white shadow-lg transition-transform group-hover:scale-105`}>
               <t.icon className="h-5 w-5" />
             </span>
@@ -134,7 +134,7 @@ export function LikedPage() {
   const play = (i: number) => void usePlayer.getState().playTracks(tracks, i, { name: 'Liked Songs', path: '/liked' })
   return (
     <div>
-      <DetailHeader kind="Playlist" title="Liked Songs" gradient="linear-gradient(135deg,#4f46e5,#a855f7 60%,#ec4899)" icon={<Heart className="h-20 w-20 text-white" fill="currentColor" />} meta={<>{user?.display_name}<Dot />{p.total} songs</>} />
+      <DetailHeader kind="Your collection" title="Liked Songs" contextPath="/liked" gradient="linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #2a1608))" icon={<Heart className="h-20 w-20 text-white" fill="currentColor" />} meta={<>{user?.display_name}<Dot />{p.total} songs</>} />
       <ActionRow onPlay={() => play(0)} onShuffle={() => { if (!usePlayer.getState().shuffle) usePlayer.getState().toggleShuffle(); play(Math.floor(Math.random() * tracks.length)) }} contextPath="/liked" disabled={!tracks.length} />
       <div className="px-3 md:px-5">
         {p.error && !tracks.length ? (
@@ -157,7 +157,7 @@ export function RecentPage() {
   const total = tracks.reduce((s, t) => s + t.duration_ms, 0)
   return (
     <div>
-      <DetailHeader kind="History" title="Recently Played" gradient="linear-gradient(135deg,#0ea5e9,#0f766e)" icon={<History className="h-20 w-20 text-white" />} meta={<>Your last {tracks.length} plays<Dot />{formatDuration(total)}<Badge tone="spotify">Spotify</Badge></>} />
+      <DetailHeader kind="History" title="Recently Played" contextPath="/recent" gradient="linear-gradient(150deg,#d6a24a,#3b2a12)" icon={<History className="h-20 w-20 text-white" />} meta={<>Your last {tracks.length} plays<Dot />{formatDuration(total)}<Badge tone="spotify">Spotify</Badge></>} />
       <ActionRow onPlay={() => void usePlayer.getState().playTracks(api.dedupeTracks(tracks), 0, { name: 'Recently played', path: '/recent' })} contextPath="/recent" disabled={!tracks.length} />
       <div className="px-3 md:px-5">
         {q.error ? (

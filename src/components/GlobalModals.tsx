@@ -154,7 +154,7 @@ export function Toasts() {
             initial={{ opacity: 0, y: 16, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
-            className="panel pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl px-4 py-3 shadow-[var(--shadow)]"
+            className="panel pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[6px] px-4 py-3 shadow-[var(--shadow)]"
             role={t.tone === 'error' ? 'alert' : 'status'}
           >
             {t.tone === 'success' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> : t.tone === 'error' ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" /> : <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />}

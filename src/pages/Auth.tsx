@@ -34,14 +34,16 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-y-auto overflow-x-hidden p-6">
+    <div className="grain relative flex min-h-dvh items-center justify-center overflow-y-auto overflow-x-hidden p-6">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <motion.div animate={{ scale: [1, 1.15, 1], rotate: [0, 20, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} className="absolute -left-40 -top-40 h-[600px] w-[600px] rounded-full bg-violet-600/30 blur-[120px]" />
-        <motion.div animate={{ scale: [1.1, 1, 1.1], rotate: [0, -20, 0] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} className="absolute -bottom-40 -right-40 h-[600px] w-[600px] rounded-full bg-pink-600/25 blur-[120px]" />
+        <motion.div animate={{ scale: [1, 1.15, 1], rotate: [0, 20, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} className="absolute -left-40 -top-40 h-[600px] w-[600px] rounded-full bg-[#ff7a45]/20 blur-[120px]" />
+        <motion.div animate={{ scale: [1.1, 1, 1.1], rotate: [0, -20, 0] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} className="absolute -bottom-40 -right-40 h-[600px] w-[600px] rounded-full bg-[#d6a24a]/15 blur-[120px]" />
       </div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} className="glass relative w-full max-w-md rounded-3xl p-8 shadow-[var(--shadow)]">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} className="glass relative w-full max-w-md rounded-[8px] p-8 shadow-[var(--shadow)]">
         <Logo />
-        <h1 className="mt-8 text-3xl font-extrabold tracking-tight">Your music, beautifully.</h1>
+        <h1 className="mt-8 font-display text-4xl font-semibold" style={{ lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+          Your records, <span className="italic text-accent">beautifully</span> kept.
+        </h1>
         <p className="mt-2 text-sm text-muted">Connect your Spotify account to browse your library, discover music and control playback.</p>
 
         {!fromEnv && (
@@ -54,7 +56,7 @@ export function LoginPage() {
           </div>
         )}
 
-        <div className="mt-4 rounded-2xl bg-surface-2/70 p-3">
+        <div className="mt-4 rounded-[6px] bg-surface-2/70 p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-subtle">Redirect URI to register</p>
           <div className="mt-1 flex items-center gap-2">
             <code className="flex-1 truncate text-xs">{redirect}</code>
