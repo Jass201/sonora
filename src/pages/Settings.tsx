@@ -14,6 +14,7 @@ import { Artwork, Badge, Button, Segmented, Toggle } from '@/components/ui/primi
 import { NAV } from '@/components/layout/Sidebar'
 import { JS_GOLD } from '@/components/SidePressing'
 import { ASSISTANT_URL } from '@/lib/assistant'
+import { openStandby } from '@/components/Standby'
 
 function Section({ id, title, children, description }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
@@ -186,6 +187,23 @@ export function SettingsPage() {
           <div className="flex gap-2">
             {(s.weatherCity || s.useGeolocation) && <Button variant="ghost" onClick={() => s.set({ weatherCity: null, useGeolocation: false })}>Forget location</Button>}
           </div>
+        </Row>
+      </Section>
+
+      <Section id="standby" title="Standby" description="A full-screen clock, weather and now-playing display for a bedside table or a spare screen.">
+        <Row label="Open Standby" hint="Also from the alarm-clock button in the player, or Ctrl/⌘ K.">
+          <Button variant="secondary" onClick={openStandby}>Open now</Button>
+        </Row>
+        <Row label="Start automatically" hint="Opens Standby when music is playing and you haven’t touched Sonora for a while.">
+          <select value={s.standbyAfter} onChange={(e) => s.set({ standbyAfter: Number(e.target.value) })} className="h-9 rounded-full border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent" aria-label="Start Standby automatically">
+            <option value={0}>Off</option>
+            <option value={2}>After 2 minutes</option>
+            <option value={5}>After 5 minutes</option>
+            <option value={10}>After 10 minutes</option>
+          </select>
+        </Row>
+        <Row label="Night mode" hint="Dims Standby and warms its colours, easier on the eyes in the dark.">
+          <Toggle checked={s.standbyNight} onChange={(v) => s.set({ standbyNight: v })} label="Standby night mode" />
         </Row>
       </Section>
 

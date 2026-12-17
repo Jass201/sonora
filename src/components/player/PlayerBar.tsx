@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
-import { ListMusic, Maximize2, MicVocal, MonitorSpeaker, Moon, Pause, Play } from 'lucide-react'
+import { AlarmClock, ListMusic, Maximize2, MicVocal, MonitorSpeaker, Moon, Pause, Play } from 'lucide-react'
+import { openStandby } from '../Standby'
 import { usePlayer } from '@/store/player'
 import { useUI } from '@/store/ui'
 import { useSettings } from '@/store/settings'
@@ -131,6 +132,9 @@ export function PlayerBar() {
         </IconButton>
         <IconButton label="Sleep timer" active={sleepActive} onClick={() => setSleepMenu(true)} className="hidden lg:inline-flex">
           <Moon className="h-4 w-4" />
+        </IconButton>
+        <IconButton label="Standby" onClick={openStandby} className="hidden lg:inline-flex">
+          <AlarmClock className="h-4 w-4" />
         </IconButton>
         <VolumeControl className="hidden xl:flex" />
         <IconButton label="Full-screen player (F)" onClick={() => setNowPlaying(true)}>

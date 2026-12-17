@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
-import { ChevronDown, Gamepad2, ListMusic, MicVocal, MonitorSpeaker, Moon, Waves } from 'lucide-react'
+import { AlarmClock, ChevronDown, Gamepad2, ListMusic, MicVocal, MonitorSpeaker, Moon, Waves } from 'lucide-react'
 import { usePlayer } from '@/store/player'
 import { useUI } from '@/store/ui'
 import { useSettings } from '@/store/settings'
@@ -11,6 +11,7 @@ import { Artwork, IconButton } from '../ui/primitives'
 import { LikeButton } from '../ui/TrackList'
 import { ProgressBar, TransportControls, VolumeControl } from './controls'
 import { DevicesView, LyricsView, QueueView } from './panels'
+import { openStandby } from '../Standby'
 
 /** Ambient visualizer. Spotify's DRM-protected stream can't be analysed in the browser,
  *  so the bars are generated procedurally and follow play/pause state. */
@@ -138,6 +139,9 @@ export function NowPlaying() {
                 <Link to="/arcade" onClick={() => setOpen(false)} aria-label="Play a game that fits this music" title="Play along in the Arcade" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">
                   <Gamepad2 className="h-4 w-4" />
                 </Link>
+                <IconButton label="Standby" onClick={openStandby} className="text-white/70 hover:bg-white/10 hover:text-white">
+                  <AlarmClock className="h-4 w-4" />
+                </IconButton>
                 <IconButton label="Sleep timer" onClick={() => setSleepMenu(true)} className="text-white/70 hover:bg-white/10 hover:text-white">
                   <Moon className="h-4 w-4" />
                 </IconButton>

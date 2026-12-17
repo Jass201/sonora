@@ -16,6 +16,7 @@ import { NowPlaying } from '../player/NowPlaying'
 import { SidePanel, SleepTimerModal } from '../player/panels'
 import { CommandPalette } from '../CommandPalette'
 import { SidePressing } from '../SidePressing'
+import { Standby, useAutoStandby } from '../Standby'
 import { AddToPlaylistModal, CreatePlaylistModal, ErrorBoundary, Toasts } from '../GlobalModals'
 
 export function AppShell() {
@@ -33,6 +34,7 @@ export function AppShell() {
 
   useThemeEffects()
   useShortcuts()
+  useAutoStandby()
 
   useEffect(() => {
     if (!loggedIn) return
@@ -108,6 +110,7 @@ export function AppShell() {
         <SleepTimerModal />
         <Toasts />
         <SidePressing />
+        <Standby />
       </div>
     </MotionConfig>
   )

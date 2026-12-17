@@ -12,6 +12,7 @@ import type { SearchResults } from '@/lib/spotify/types'
 import { artistNames, cn, pickImage } from '@/lib/utils'
 import { Artwork, Highlight } from './ui/primitives'
 import { NAV } from './layout/Sidebar'
+import { openStandby } from './Standby'
 
 interface Item {
   id: string
@@ -76,6 +77,7 @@ export function CommandPalette() {
       out.push({ id: 'a-shuffle', group: 'Actions', title: p.shuffle ? 'Turn shuffle off' : 'Turn shuffle on', run: () => (p.toggleShuffle(), close()) })
       out.push({ id: 'a-np', group: 'Actions', title: 'Open full-screen player', run: () => (useUI.getState().setNowPlaying(true), close()) })
       out.push({ id: 'a-sleep', group: 'Actions', title: 'Set sleep timer', run: () => (useUI.getState().setSleepMenu(true), close()) })
+      out.push({ id: 'a-standby', group: 'Actions', title: 'Open Standby (clock, weather, now playing)', run: () => (close(), openStandby()) })
       out.push({ id: 'a-new', group: 'Actions', title: 'Create playlist', run: () => (useUI.getState().openCreatePlaylist(), close()) })
       return out
     }

@@ -13,6 +13,8 @@ export interface Toast {
 
 interface UIState {
   nowPlayingOpen: boolean
+  standby: boolean
+  setStandby: (open: boolean) => void
   panel: Panel
   paletteOpen: boolean
   createPlaylistOpen: boolean
@@ -36,6 +38,8 @@ interface UIState {
 
 export const useUI = create<UIState>()((set, get) => ({
   nowPlayingOpen: false,
+  standby: false,
+  setStandby: (open) => set({ standby: open }),
   panel: null,
   paletteOpen: false,
   createPlaylistOpen: false,
@@ -59,6 +63,7 @@ export const useUI = create<UIState>()((set, get) => ({
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   closeTopmost: () => {
     const s = get()
+    if (s.standby) return set({ standby: false }), true
     if (s.paletteOpen) return set({ paletteOpen: false }), true
     if (s.addToPlaylistTracks) return set({ addToPlaylistTracks: null }), true
     if (s.createPlaylistOpen) return set({ createPlaylistOpen: false }), true

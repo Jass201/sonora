@@ -35,6 +35,8 @@ interface SettingsState {
   useGeolocation: boolean
   aiKey: string
   aiModel: string
+  standbyAfter: number
+  standbyNight: boolean
   set: (patch: Partial<Omit<SettingsState, 'set' | 'toggleNav' | 'pushSearch' | 'clearSearchHistory' | 'removeSearch'>>) => void
   toggleNav: (key: NavKey) => void
   pushSearch: (q: string) => void
@@ -63,6 +65,8 @@ export const useSettings = create<SettingsState>()(
       useGeolocation: false,
       aiKey: '',
       aiModel: 'claude-haiku-5-5',
+      standbyAfter: 0,
+      standbyNight: false,
       set: (patch) => set(patch),
       toggleNav: (key) => set((s) => ({ sidebarItems: { ...s.sidebarItems, [key]: s.sidebarItems[key] === false } })),
       pushSearch: (q) =>

@@ -17,9 +17,9 @@ import { Artwork, Badge } from '../ui/primitives'
 import { VinylDisc } from '../player/PlayerBar'
 import { Typewriter, type Message } from './Typewriter'
 
-type WeatherState = { s: 'loading' } | { s: 'need' } | { s: 'error'; msg: string } | { s: 'ready'; w: Weather }
+export type WeatherState = { s: 'loading' } | { s: 'need' } | { s: 'error'; msg: string } | { s: 'ready'; w: Weather }
 
-function useWeather() {
+export function useWeather() {
   const city = useSettings((s) => s.weatherCity)
   const useGeo = useSettings((s) => s.useGeolocation)
   const set = useSettings((s) => s.set)
