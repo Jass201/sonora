@@ -116,7 +116,7 @@ export function CallbackPage() {
     completeLogin(window.location.search)
       .then(() => {
         setLoggedIn(true)
-        navigate(landing, { replace: true })
+        navigate(sessionStorage.getItem('sonora.pendingAsk') ? '/ask' : landing, { replace: true })
       })
       .catch((e) => setError(errorMessage(e)))
   }, [navigate, setLoggedIn, landing])

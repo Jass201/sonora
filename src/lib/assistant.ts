@@ -17,6 +17,27 @@ export interface Plan {
   queries: string[]
   mood?: string
   like?: string
+  /** Specific songs, played in this order (from the Sonora Assistant in Claude). */
+  songs?: { title: string; artist: string }[]
+}
+
+/** The Sonora Assistant page in Claude: chats on the user's own Claude plan, no API key needed. */
+export const ASSISTANT_URL = 'https://claude.ai/artifact/PLMmF3wy4qV3yLHYPg1e7C'
+
+// ---------- plans carried in a link: /ask?p=<base64url JSON> ----------
+export function decodePlan(p: string): Plan {
+  const json = decodeURIComponent(escape(atob(p.replace(/-/g, '+').replace(/_/g, '/'))))
+  const raw = JSON.parse(json) as Partial<Plan>
+  const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.slice(0, max) : '')
+  const songs = Array.isArray(raw.songs)
+    ? raw.songs
+        .filter((x): x is { title: string; artist: string } => Boolean(x && typeof x.title === 'string'))
+        .slice(0, 40)
+        .map((x) => ({ title: str(x.title, 120), artist: str(x.artist, 120) }))
+    : []
+  const queries = Array.isArray(raw.queries) ? raw.queries.filter((q) => typeof q === 'string').slice(0, 6).map((q) => str(q, 120)) : []
+  if (!songs.length && !queries.length && !raw.like) throw new Error('This link has no music in it.')
+  return { reply: str(raw.reply, 600), title: str(raw.title, 80) || 'From Sonora Assistant', queries, songs, like: str(raw.like, 80) || undefined, mood: MOODS.some((m) => m.id === raw.mood) ? raw.mood : undefined }
 }
 
 export interface Turn {
@@ -125,6 +146,19 @@ What you know about the user: ${context}`
 export async function resolve(plan: Plan): Promise<Track[]> {
   const blocked = blockedArtists()
   const out: Track[] = []
+  if (plan.songs?.length) {
+    // look up each named song; keep the assistant's order
+    const found = await Promise.all(
+      plan.songs.map(async (song) => {
+        const exact = await api.search(`track:"${song.title}"${song.artist ? ` artist:"${song.artist}"` : ''}`, ['track']).catch(() => null)
+        const hit = exact?.tracks?.items.find(Boolean)
+        if (hit) return hit
+        const loose = await api.search(`${song.title} ${song.artist}`, ['track']).catch(() => null)
+        return loose?.tracks?.items.find(Boolean) ?? null
+      }),
+    )
+    out.push(...found.filter((t): t is Track => Boolean(t)))
+  }
   if (plan.like) {
     const r = await api.search(plan.like, ['artist'])
     const artist = r.artists?.items.find(Boolean)
@@ -135,11 +169,11 @@ export async function resolve(plan: Plan): Promise<Track[]> {
   }
   const mood = MOODS.find((m) => m.id === plan.mood)
   const [moodList, searched] = await Promise.all([
-    mood && !plan.queries.length ? moodTracks(mood, 20).catch(() => [] as Track[]) : Promise.resolve([] as Track[]),
+    mood && !plan.queries.length && !plan.songs?.length ? moodTracks(mood, 20).catch(() => [] as Track[]) : Promise.resolve([] as Track[]),
     plan.queries.length ? api.searchMany<Track>(plan.queries, (r) => r.tracks?.items, 'track') : Promise.resolve([] as Track[]),
   ])
-  out.push(...shuffleArray(searched), ...moodList)
+  out.push(...(plan.songs?.length ? searched : shuffleArray(searched)), ...moodList)
   const tracks = api.dedupeTracks(out.filter((t) => t && !t.artists.some((a) => blocked.has(a.id))))
   if (!tracks.length) throw new Error('I couldn’t find anything for that. Try different words?')
-  return tracks.slice(0, 24)
+  return tracks.slice(0, plan.songs?.length ? 40 : 24)
 }

@@ -15,6 +15,14 @@ try {
   /* ignore */
 }
 
+// A "Play in Sonora" link may arrive before you're logged in: keep its plan for after login.
+try {
+  const p = new URLSearchParams(location.search).get('p')
+  if (p && location.pathname.replace(/\/$/, '').endsWith('/ask')) sessionStorage.setItem('sonora.pendingAsk', p)
+} catch {
+  /* ignore */
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

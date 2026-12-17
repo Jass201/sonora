@@ -21,6 +21,7 @@ const MoodPage = lazy(() => import('@/pages/Discover').then((m) => ({ default: m
 const StatsPage = lazy(() => import('@/pages/Stats').then((m) => ({ default: m.StatsPage })))
 const SmartPlaylistsPage = lazy(() => import('@/pages/SmartPlaylists').then((m) => ({ default: m.SmartPlaylistsPage })))
 const ForYouPage = lazy(() => import('@/pages/ForYou').then((m) => ({ default: m.ForYouPage })))
+const AskLandingPage = lazy(() => import('@/pages/AskLanding').then((m) => ({ default: m.AskLandingPage })))
 const ArcadePage = lazy(() => import('@/pages/Arcade').then((m) => ({ default: m.ArcadePage })))
 const SettingsPage = lazy(() => import('@/pages/Settings').then((m) => ({ default: m.SettingsPage })))
 
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
       { path: 'stats', element: S(<StatsPage />) },
       { path: 'smart', element: S(<SmartPlaylistsPage />) },
       { path: 'arcade', element: S(<ArcadePage />) },
+      { path: 'ask', element: S(<AskLandingPage />) },
       { path: 'for-you', element: S(<ForYouPage />) },
       { path: 'settings', element: S(<SettingsPage />) },
       {

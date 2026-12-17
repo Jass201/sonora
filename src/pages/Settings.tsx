@@ -13,6 +13,7 @@ import { SHORTCUTS } from '@/hooks/useAppEffects'
 import { Artwork, Badge, Button, Segmented, Toggle } from '@/components/ui/primitives'
 import { NAV } from '@/components/layout/Sidebar'
 import { JS_GOLD } from '@/components/SidePressing'
+import { ASSISTANT_URL } from '@/lib/assistant'
 
 function Section({ id, title, children, description }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
@@ -157,9 +158,12 @@ export function SettingsPage() {
         )}
       </Section>
 
-      <Section id="assistant" title="Music assistant" description="The Ask mode on Home works out of the box. Add your own Anthropic API key to let Claude understand free-form requests.">
+      <Section id="assistant" title="Music assistant" description="The Ask mode on Home works out of the box. For free-form chat, use the Claude assistant on your own Claude plan, or add an API key.">
+        <Row label="Claude assistant (no credits)" hint="Chats with Claude Opus 5.5 using your claude.ai plan, then hands the songs to Sonora with “Play in Sonora”.">
+          <a href={ASSISTANT_URL} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white">Open assistant</a>
+        </Row>
         <div className="py-3.5">
-          <label htmlFor="ai-key" className="text-sm font-medium">Anthropic API key</label>
+          <label htmlFor="ai-key" className="text-sm font-medium">Anthropic API key (optional, uses API credits)</label>
           <p className="mt-0.5 text-xs text-muted">
             Stored only in this browser and sent only to Anthropic. Anyone with access to this browser could read it, so use a key with a spending limit. Get one at console.anthropic.com.
           </p>

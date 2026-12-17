@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, Bot, Loader2, Play, Save, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUp, Bot, ExternalLink, Loader2, MessageCircle, Play, Save, Search, Sparkles, X } from 'lucide-react'
 import { useDebounced } from '@/hooks/misc'
 import { search } from '@/lib/spotify/api'
 import { errorMessage } from '@/lib/spotify/client'
 import type { Playlist, SearchResults, Track } from '@/lib/spotify/types'
-import { interpret, interpretWithClaude, resolve, type Turn } from '@/lib/assistant'
+import { ASSISTANT_URL, interpret, interpretWithClaude, resolve, type Turn } from '@/lib/assistant'
 import { artistNames, cn, pickImage, uid } from '@/lib/utils'
 import { usePlayer } from '@/store/player'
 import { useSettings } from '@/store/settings'
@@ -165,16 +165,28 @@ export function AskBar() {
             {aiKey ? (
               <>Answers by Claude ({aiModel}) using your API key.</>
             ) : (
-              <>
-                Built-in assistant. For free-form chat, add your Anthropic API key in{' '}
-                <Link to="/settings#assistant" className="underline hover:text-fg">
-                  Settings
-                </Link>
-                .
-              </>
+              <>Built-in assistant. For free-form chat, use the Claude assistant below.</>
             )}
           </p>
         </div>
+      )}
+
+      {mode === 'ask' && (
+        <a
+          href={ASSISTANT_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="group mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-[14px] border border-line bg-surface/50 p-3 text-left transition-colors hover:border-accent"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[16px] font-semibold">Chat with Claude Opus 5.5</span>
+            <span className="block text-xs text-muted">Free-form music chat on your own Claude plan. No API key or credits. Opens in Claude, then “Play in Sonora” brings the songs here.</span>
+          </span>
+          <ExternalLink className="h-4 w-4 shrink-0 text-muted group-hover:text-accent" />
+        </a>
       )}
 
       {mode === 'ask' && chat.length > 0 && (
