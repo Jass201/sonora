@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion'
 import { Check, GripVertical, Laptop, ListMusic, Loader2, MicVocal, MonitorSpeaker, Moon, Save, Smartphone, Speaker, Trash2, Upload, X } from 'lucide-react'
 import { usePlayer, type QueueItem } from '@/store/player'
@@ -125,7 +124,6 @@ function QueueRow({ item, active, dragHandle }: { item: QueueItem; active?: bool
 // ---------------- Lyrics ----------------
 export function LyricsView({ compact, large }: { compact?: boolean; large?: boolean }) {
   const track = usePlayer((s) => s.current?.track)
-  const config = useSettings((s) => s.lyrics)
   const lyricsStyle = useSettings((s) => s.lyricsStyle)
   const setSettings = useSettings((s) => s.set)
   const seek = usePlayer((s) => s.seek)
@@ -142,11 +140,11 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
     if (!track) return
     const ac = new AbortController()
     setState({ loading: true, lyrics: null, error: null })
-    fetchLyrics(track, config, ac.signal)
+    fetchLyrics(track, ac.signal)
       .then((lyrics) => setState({ loading: false, lyrics, error: null }))
       .catch((e) => !ac.signal.aborted && setState({ loading: false, lyrics: null, error: errorMessage(e) }))
     return () => ac.abort()
-  }, [track, config, nonce])
+  }, [track, nonce])
 
   const lines = state.lyrics?.lines ?? []
   const active = state.lyrics?.synced ? activeLineIndex(lines, pos + 250) : -1
@@ -189,19 +187,13 @@ export function LyricsView({ compact, large }: { compact?: boolean; large?: bool
         <EmptyState
           icon={<MicVocal className="h-6 w-6" />}
           title="No lyrics for this track"
-          description={
-            config.provider === 'endpoint' && config.endpoint
-              ? 'Your lyrics provider has nothing for this song. You can import an .lrc file you are licensed to use.'
-              : "Spotify's public API doesn't include lyrics. Import a synced .lrc file, or connect a licensed lyrics provider in Settings."
-          }
+          description="LRCLIB doesn’t have lyrics for this song yet. If you have a synced .lrc file for it, you can import it."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button variant="secondary" onClick={() => fileInput.current?.click()}>
                 <Upload className="h-4 w-4" /> Import .lrc
               </Button>
-              <Link to="/settings#lyrics" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-muted hover:bg-hover hover:text-fg">
-                Lyrics settings
-              </Link>
+
             </div>
           }
         />

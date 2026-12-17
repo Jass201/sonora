@@ -1,8 +1,7 @@
 /**
  * Lyrics are NOT available through Spotify's public Web API.
- * Sonora ships a pluggable provider layer:
- *  - "Local LRC": users import .lrc files they own/are licensed to use (stored locally).
- *  - "Custom endpoint": point Sonora at your own licensed lyrics service.
+ * Sonora uses LRCLIB (lrclib.net, a free, open lyrics database) as its fixed source,
+ * and lets users import .lrc files for songs LRCLIB doesn't have.
  */
 import type { Track } from './spotify/types'
 
@@ -69,27 +68,58 @@ function fromRaw(raw: string, source: string): Lyrics | null {
   return null
 }
 
-export async function fetchLyrics(track: Track, config: LyricsConfig, signal?: AbortSignal): Promise<Lyrics | null> {
-  // Local imports always win — they were explicitly provided by the user.
+/** Sonora's built-in lyrics source. Fixed on purpose: it isn't a setting. */
+const LRCLIB = 'https://lrclib.net/api'
+
+interface LrclibEntry {
+  trackName?: string
+  artistName?: string
+  duration?: number
+  instrumental?: boolean
+  syncedLyrics?: string | null
+  plainLyrics?: string | null
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/\s*[([].*?(remaster|version|edit|live|feat|with|mono|stereo).*?[)\]]/g, '')
+    .replace(/\s+-\s+.*(remaster|version|edit|live).*$/g, '')
+    .trim()
+
+function toLyrics(e: LrclibEntry): Lyrics | null {
+  if (e.instrumental) return { synced: false, lines: [{ time: -1, text: '♪ Instrumental ♪' }], source: 'LRCLIB' }
+  return fromRaw(e.syncedLyrics || e.plainLyrics || '', 'LRCLIB')
+}
+
+export async function fetchLyrics(track: Track, signal?: AbortSignal): Promise<Lyrics | null> {
+  // Imported .lrc files win: the user provided them for this exact song.
   const local = loadLocal()[track.id]
   if (local) return fromRaw(local, 'Imported LRC')
 
-  if (config.provider === 'endpoint' && config.endpoint) {
-    const url = config.endpoint
-      .replace('{title}', encodeURIComponent(track.name))
-      .replace('{artist}', encodeURIComponent(track.artists[0]?.name ?? ''))
-      .replace('{album}', encodeURIComponent(track.album?.name ?? ''))
-      .replace('{duration}', String(Math.round(track.duration_ms / 1000)))
-      .replace('{isrc}', encodeURIComponent(track.external_ids?.isrc ?? ''))
-      .replace('{id}', encodeURIComponent(track.id))
-    const res = await fetch(url, { signal })
-    if (res.status === 404) return null
-    if (!res.ok) throw new Error(`Lyrics provider returned ${res.status}.`)
-    const body = (await res.json()) as { syncedLyrics?: string | null; plainLyrics?: string | null; lyrics?: string | null }
-    const raw = body.syncedLyrics || body.plainLyrics || body.lyrics || ''
-    return fromRaw(raw, new URL(url).hostname)
+  const title = norm(track.name)
+  const artist = track.artists[0]?.name ?? ''
+  const seconds = Math.round(track.duration_ms / 1000)
+
+  // 1. exact match on title, artist, album and length (LRCLIB allows ±2 s)
+  const exact = new URLSearchParams({ track_name: track.name, artist_name: artist, album_name: track.album?.name ?? '', duration: String(seconds) })
+  const res = await fetch(`${LRCLIB}/get?${exact}`, { signal })
+  if (res.ok) {
+    const hit = toLyrics((await res.json()) as LrclibEntry)
+    if (hit) return hit
+  } else if (res.status !== 404) {
+    throw new Error(`The lyrics service is unavailable right now (${res.status}).`)
   }
-  return null
+
+  // 2. search, preferring synced lyrics whose length matches the song
+  const q = new URLSearchParams({ track_name: title, artist_name: artist })
+  const sres = await fetch(`${LRCLIB}/search?${q}`, { signal })
+  if (!sres.ok) return null
+  const list = (await sres.json()) as LrclibEntry[]
+  const best = list
+    .filter((e) => (e.syncedLyrics || e.plainLyrics || e.instrumental) && (e.duration === undefined || Math.abs(e.duration - seconds) <= 4))
+    .sort((a, b) => Number(Boolean(b.syncedLyrics)) - Number(Boolean(a.syncedLyrics)) || Math.abs((a.duration ?? seconds) - seconds) - Math.abs((b.duration ?? seconds) - seconds))[0]
+  return best ? toLyrics(best) : null
 }
 
 export function activeLineIndex(lines: LyricLine[], positionMs: number) {

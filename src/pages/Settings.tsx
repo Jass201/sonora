@@ -50,7 +50,6 @@ export function SettingsPage() {
   const remote = usePlayer((x) => x.remoteDevice)
   const togglePanel = useUI((x) => x.togglePanel)
   const location = useLocation()
-  const [endpoint, setEndpoint] = useState(s.lyrics.endpoint)
   const [aiKey, setAiKey] = useState(s.aiKey)
 
   useEffect(() => {
@@ -138,25 +137,13 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section id="lyrics" title="Lyrics" description="Spotify's public Web API doesn't include lyrics. Connect a lyrics source you are licensed to use.">
-        <Row label="Provider">
-          <Segmented layoutId="lyr" value={s.lyrics.provider} onChange={(provider) => s.set({ lyrics: { ...s.lyrics, provider } })} options={[{ value: 'local', label: 'Imported LRC' }, { value: 'endpoint', label: 'Custom endpoint' }, { value: 'none', label: 'Off' }]} />
+      <Section id="lyrics" title="Lyrics" description="Spotify's public API doesn't include lyrics, so Sonora brings its own.">
+        <Row label="Lyrics source" hint="LRCLIB (lrclib.net), a free and open lyrics database. Built into Sonora; it can’t be changed.">
+          <Badge tone="spotify">LRCLIB · built in</Badge>
         </Row>
-        <Row label="Imported lyric files" hint="Import .lrc files from the Lyrics panel while a song plays. They are stored in this browser.">
+        <Row label="Imported lyric files" hint="For songs LRCLIB doesn’t have, import a synced .lrc file from the Lyrics panel. Stored in this browser.">
           <span className="text-sm tabular-nums text-muted">{localLyricsCount()} songs</span>
         </Row>
-        {s.lyrics.provider === 'endpoint' && (
-          <div className="py-3.5">
-            <label htmlFor="lyr-ep" className="text-sm font-medium">Endpoint URL template</label>
-            <p className="mt-0.5 text-xs text-muted">
-              Placeholders: <code>{'{title}'}</code> <code>{'{artist}'}</code> <code>{'{album}'}</code> <code>{'{duration}'}</code> (seconds) <code>{'{isrc}'}</code> <code>{'{id}'}</code>. Must return JSON with <code>syncedLyrics</code> (LRC) or <code>plainLyrics</code>, and allow CORS.
-            </p>
-            <div className="mt-2 flex gap-2">
-              <input id="lyr-ep" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder="https://lyrics.example.com/get?isrc={isrc}&title={title}&artist={artist}" className="h-10 flex-1 rounded-full border border-line bg-surface-2 px-4 font-mono text-xs outline-none focus:border-accent" />
-              <Button onClick={() => { s.set({ lyrics: { ...s.lyrics, endpoint: endpoint.trim() } }); toast({ title: 'Lyrics endpoint saved', tone: 'success' }) }}>Save</Button>
-            </div>
-          </div>
-        )}
       </Section>
 
       <Section id="assistant" title="Music assistant" description="The Ask mode on Home works out of the box. For free-form chat, use the Claude assistant on your own Claude plan, or add an API key.">
